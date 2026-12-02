@@ -70,6 +70,12 @@ export class BattleFormat implements FormatData {
 	isChampions: boolean;
 	/** B+ Brigade: Champions Stat Points, but with editable IVs and Happiness */
 	editableIVs: boolean;
+	/** Soup Store league format (Season 4 or B+ Brigade), see soupstore/README.md */
+	isSoupStore: boolean;
+	/** Uses Champions data (moves, PP, mechanics): Champions formats and Soup Store ones */
+	usesChampionsData: boolean;
+	/** No Terastallization: Champions has none, and Soup Store formats ban it */
+	noTera: boolean;
 	allowMultipleMegas: boolean;
 	formeLegality: 'normal' | 'hackmons' | 'custom' = 'normal';
 	abilityLegality: 'normal' | 'hackmons' = 'normal';
@@ -85,13 +91,16 @@ export class BattleFormat implements FormatData {
 		this.isBDSP = id.includes('bdsp');
 		this.isChampions = id.includes('champions');
 		this.editableIVs = id.includes('bbrigade');
+		this.isSoupStore = id.includes('soupstore') || id.includes('bbrigade');
+		this.usesChampionsData = this.isChampions || this.isSoupStore;
+		this.noTera = this.isChampions || this.isSoupStore;
 		this.allowMultipleMegas = id.includes('mega');
 		this.mod = `gen${this.gen}` as ID;
 		if (this.gen === 7 && this.isLetsGo) this.mod = 'gen7letsgo' as ID;
 		if (this.gen === 8 && this.isBDSP) this.mod = 'gen8bdsp' as ID;
 		if (this.gen === 9 && this.isChampions) this.mod = 'champions' as ID;
 		// Soup Store formats use Champions data (see soupstore/README.md)
-		if (this.gen === 9 && id.includes('soupstore')) this.mod = 'champions' as ID;
+		if (this.gen === 9 && this.usesChampionsData) this.mod = 'champions' as ID;
 		// B+ Brigade has its own mod on top of Champions (see soupstore/README.md)
 		if (this.gen === 9 && id.includes('bbrigade')) this.mod = 'championsbrigade' as ID;
 		if (id.includes('almostanyability') || id.includes('aaa')) this.abilityLegality = 'hackmons';

@@ -45,7 +45,30 @@
 	@replaylink path_regexp replaylink ^/r/([a-z0-9-]+)$
 	redir @replaylink https://{$REPLAYS_HOST:replay.soupstore.dev}/{re.replaylink.1} 302
 
-	# "/" and anything that looks like a room id load the client (mirrors upstream .htaccess)
+	# "/" and anything that looks like a room id load the client (mirrors upstream .htaccess).
+	# The old client is the default; the new client is opt-in through /newclient or the
+	# "preactalpha" cookie that the Options popup sets. Order matters: first match wins.
+	@oldclient path /oldclient
+	handle @oldclient {
+		header Cache-Control "no-cache, no-store, must-revalidate"
+		rewrite * /caches/index-old.html
+		file_server
+	}
+	@newclientpath path_regexp ^/(newclient|preactalpha|preactbeta|beta|dev|development|login|users|(dm|challenge|user|viewuser|ladder)-[A-Za-z0-9-]*)$
+	@newclientcookie {
+		path_regexp ^/([A-Za-z0-9][A-Za-z0-9-]*)?$
+		header_regexp preactalpha Cookie (?:^|;\s*)preactalpha=1(?:;|$)
+	}
+	handle @newclientpath {
+		header Cache-Control "no-cache, no-store, must-revalidate"
+		rewrite * /caches/index-new.html
+		file_server
+	}
+	handle @newclientcookie {
+		header Cache-Control "no-cache, no-store, must-revalidate"
+		rewrite * /caches/index-new.html
+		file_server
+	}
 	@shell path_regexp ^/([A-Za-z0-9][A-Za-z0-9-]*)?$
 	handle @shell {
 		header Cache-Control "no-cache, no-store, must-revalidate"

@@ -88,10 +88,15 @@ find "$out" -type l | while read -r link; do
 	rm "$link"
 	if [ -f "$src" ]; then cp -L "$src" "$link"; fi
 done
-rm -rf "$out"/src "$out"/sprites "$out"/audio "$out"/swf "$out"/dirindex
-find "$out" \( -name '*.php' -o -name 'testclient-*.html' -o -name 'index-new.html' -o -name '.htaccess' \) -delete
+rm -rf "$out"/sprites "$out"/audio "$out"/swf "$out"/dirindex
+# The new client loads src/battle-log-misc.js directly; the rest of src/ is source
+find "$out/src" -type f ! -name 'battle-log-misc.js' -delete
+find "$out/src" -depth -type d -empty -delete
+find "$out" \( -name '*.php' -o -name 'testclient-*.html' -o -name '.htaccess' \) -delete
 # Drop the tag for clean-cookies.php (PHP isn't served)
-sed -i.bak '/clean-cookies\.php/d' "$out/caches/index-old.html" && rm -f "$out/caches/index-old.html.bak"
+for shell in index-old index-new; do
+	sed -i.bak '/clean-cookies\.php/d' "$out/caches/$shell.html" && rm -f "$out/caches/$shell.html.bak"
+done
 
 # Soup Store logo, icons, colors and footer (brand assets live in the server repo)
 node soupstore/brand.mjs "$server/brand" "$out"
@@ -110,6 +115,6 @@ OUT="$out" node -e '
 '
 
 
-[ -f "$out/caches/index-old.html" ] && [ -f "$out/config/config.js" ] && [ -s "$out/data/pokedex-mini.js" ] \
+[ -f "$out/caches/index-old.html" ] && [ -f "$out/caches/index-new.html" ] && [ -f "$out/config/config.js" ] && [ -s "$out/data/pokedex-mini.js" ] \
 	|| { echo "Build output incomplete" >&2; exit 1; }
 echo "Built Soup Store client into $out"
