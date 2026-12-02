@@ -75,7 +75,7 @@ describe('Soup Store teambuilder', () => {
 });
 
 describe('B+ Brigade teambuilder', () => {
-	const key = 'championsbrigadeseason2';
+	const key = 'bbrigadeseason2';
 
 	it('generates the format bans from the server rules', () => {
 		const table = BattleTeambuilderTable.natdexchampions;
@@ -96,10 +96,13 @@ describe('B+ Brigade teambuilder', () => {
 	});
 
 	it('uses Champions Stat Points with editable IVs and Happiness', () => {
-		const format = new BattleFormat('gen9championsbrigadeseason2');
+		const format = new BattleFormat('gen9bbrigadeseason2');
 		assert.ok(format.isChampions);
 		assert.ok(format.editableIVs);
 		assert.equal(format.defaultLevel, 50);
+		// B+ Brigade's id has no generation prefix
+		assert.equal(format.gen, 9);
+		assert.equal(format.mod, 'champions');
 		assert.ok(!new BattleFormat('gen9soupstoreseason4').editableIVs);
 		assert.ok(!new BattleFormat('gen9championsvgc2026regmc').editableIVs);
 	});

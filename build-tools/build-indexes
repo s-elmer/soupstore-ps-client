@@ -11,7 +11,7 @@ fs.mkdirSync('play.pokemonshowdown.com/data', { recursive: true });
 const noUpdate = process.argv.includes('--no-update');
 
 // Soup Store and B+ Brigade draft league formats (see soupstore/README.md)
-const isLeagueFormat = id => id.includes('soupstore') || id.includes('championsbrigade');
+const isLeagueFormat = id => id.includes('soupstore') || id.includes('bbrigade');
 if (!fs.existsSync('caches/pokemon-showdown')) {
 	if (noUpdate) {
 		console.error('Missing caches/pokemon-showdown. Check out the server before using --no-update.');

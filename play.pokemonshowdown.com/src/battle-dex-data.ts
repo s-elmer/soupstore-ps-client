@@ -79,12 +79,13 @@ export class BattleFormat implements FormatData {
 		this.id = toID(name);
 		this.name = name;
 		const id = this.id;
-		this.gen = !id ? Dex.gen : id.startsWith('gen') ? parseInt(id.charAt(3)) || Dex.gen : 6;
+		this.gen = !id ? Dex.gen : id.startsWith('gen') ? parseInt(id.charAt(3)) || Dex.gen :
+			id.includes('bbrigade') ? 9 : 6; // B+ Brigade's id has no generation prefix
 		this.isLetsGo = id.includes('letsgo');
 		this.isNatDex = id.includes('nationaldex') || id.includes('natdex');
 		this.isBDSP = id.includes('bdsp');
-		this.isChampions = id.includes('champions');
-		this.editableIVs = id.includes('championsbrigade');
+		this.isChampions = id.includes('champions') || id.includes('bbrigade');
+		this.editableIVs = id.includes('bbrigade');
 		this.allowMultipleMegas = id.includes('mega');
 		this.mod = `gen${this.gen}` as ID;
 		if (this.gen === 7 && this.isLetsGo) this.mod = 'gen7letsgo' as ID;

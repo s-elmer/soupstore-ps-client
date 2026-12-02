@@ -31,7 +31,7 @@
 					this.curTeam.dex = Dex.mod('gen8bdsp');
 				}
 				// Soup Store: Champions data, but mainline EVs/IVs/levels (see soupstore/README.md)
-				if (this.curTeam.format.includes('champions') || this.curTeam.format.includes('soupstore')) {
+				if (SoupStore.isChampionsFormat(this.curTeam.format) || this.curTeam.format.includes('soupstore')) {
 					this.curTeam.dex = Dex.mod('champions');
 				}
 				Storage.activeSetList = this.curSetList;
@@ -760,7 +760,7 @@
 				this.curTeam.dex = Dex.mod('gen8bdsp');
 			}
 			// Soup Store: Champions data, but mainline EVs/IVs/levels (see soupstore/README.md)
-			if (this.curTeam.format.includes('champions') || this.curTeam.format.includes('soupstore')) {
+			if (SoupStore.isChampionsFormat(this.curTeam.format) || this.curTeam.format.includes('soupstore')) {
 				this.curTeam.dex = Dex.mod('champions');
 			}
 			Storage.activeSetList = this.curSetList = Storage.unpackTeam(this.curTeam.team);
@@ -920,7 +920,7 @@
 			$('label[name=editMessage]').hide();
 		},
 		pokepasteExport: function (type) {
-			var team = Storage.exportTeam(this.curSetList, type === 'openteamsheet', this.curTeam.format.includes('champions'));
+			var team = Storage.exportTeam(this.curSetList, type === 'openteamsheet', SoupStore.isChampionsFormat(this.curTeam.format));
 			if (!team) return app.addPopupMessage("Add a Pokémon to your team before uploading it!");
 			document.getElementById("pasteData").value = team;
 			document.getElementById("pasteTitle").value = this.curTeam.name;
@@ -1293,14 +1293,14 @@
 			var baseFormat = this.curTeam.format;
 			if (baseFormat.substr(-5) === 'draft') baseFormat = baseFormat.substr(0, baseFormat.length - 5);
 			var species = this.curTeam.dex.species.get(set.species);
-			var isChampions = baseFormat.includes('champions');
+			var isChampions = SoupStore.isChampionsFormat(baseFormat);
 			var isLetsGo = baseFormat.includes('letsgo');
 			var isBDSP = baseFormat.includes('bdsp');
 			var isNatDex = baseFormat.includes('nationaldex') || baseFormat.includes('natdex');
 			// Soup Store formats don't count as National Dex here (that also turns on Hidden Power and Hyper Training),
 			// but have Return and Frustration, so they get the Happiness field too
 			var showHappiness = this.curTeam.gen < 8 || isNatDex || baseFormat.includes('soupstore') ||
-				baseFormat.includes('championsbrigade');
+				baseFormat.includes('bbrigade');
 			var isVGC = baseFormat.includes('battlespot') || baseFormat.includes('bss') ||
 				baseFormat.includes('vgc') || baseFormat.includes('battlefestival');
 			var isLC = baseFormat.startsWith('lc') || baseFormat.endsWith('lc');
@@ -1673,7 +1673,7 @@
 				this.curTeam.dex = Dex.mod('gen8bdsp');
 			}
 			// Soup Store: Champions data, but mainline EVs/IVs/levels (see soupstore/README.md)
-			if (this.curTeam.format.includes('champions') || this.curTeam.format.includes('soupstore')) {
+			if (SoupStore.isChampionsFormat(this.curTeam.format) || this.curTeam.format.includes('soupstore')) {
 				this.curTeam.dex = Dex.mod('champions');
 			}
 			this.save();
@@ -1948,7 +1948,7 @@
 			curSet.name = this.curSet.name || undefined;
 
 			// never preserve current set tera, even if smogon set used default
-			if (this.curSet.gen === 9 && !this.curTeam.format.includes('champions') && !this.curTeam.format.includes('soupstore')) {
+			if (this.curSet.gen === 9 && !SoupStore.isChampionsFormat(this.curTeam.format) && !this.curTeam.format.includes('soupstore')) {
 				curSet.teraType = sampleSet.teraType || species.requiredTeraType || species.types[0];
 			}
 
@@ -2121,7 +2121,7 @@
 
 			var baseFormat = this.curTeam.format;
 			if (baseFormat.substr(-5) === 'draft') baseFormat = baseFormat.substr(0, baseFormat.length - 5);
-			var usesStatPoints = baseFormat.includes('champions');
+			var usesStatPoints = SoupStore.isChampionsFormat(baseFormat);
 			var supportsEVs = !baseFormat.includes('letsgo');
 			var isVGC = baseFormat.includes('battlespot') || baseFormat.includes('bss') ||
 				baseFormat.includes('vgc') || baseFormat.includes('battlefestival');
@@ -2411,7 +2411,7 @@
 
 			var baseFormat = this.curTeam.format;
 			if (baseFormat.substr(-5) === 'draft') baseFormat = baseFormat.substr(0, baseFormat.length - 5);
-			var usesStatPoints = baseFormat.includes('champions');
+			var usesStatPoints = SoupStore.isChampionsFormat(baseFormat);
 			var supportsEVs = !baseFormat.includes('letsgo') && !usesStatPoints;
 			// var supportsAVs = !supportsEVs && baseFormat.endsWith('norestrictions');
 			var defaultEV = this.curTeam.gen <= 2 ? 252 : 0;
@@ -2494,7 +2494,7 @@
 			buf += '</div>';
 
 			// B+ Brigade: Champions Stat Points, but IVs are editable
-			var editableIVs = baseFormat.includes('championsbrigade');
+			var editableIVs = baseFormat.includes('bbrigade');
 			if (!usesStatPoints || editableIVs) {
 				if (this.curTeam.gen > 2) {
 					buf += '<div class="col ivcol"><div><strong>IVs</strong></div>';
@@ -2720,7 +2720,7 @@
 			var inputName = '';
 			inputName = e.currentTarget.name;
 			var val = Math.abs(parseInt(e.currentTarget.value, 10));
-			var usesStatPoints = this.curTeam.format.includes('champions');
+			var usesStatPoints = SoupStore.isChampionsFormat(this.curTeam.format);
 			var supportsEVs = !this.curTeam.format.includes('letsgo') && !usesStatPoints;
 			var supportsAVs = !supportsEVs && this.curTeam.format.endsWith('norestrictions');
 			var set = this.curSet;
@@ -2843,7 +2843,7 @@
 			var val = +slider.value;
 			var originalVal = val;
 			var result = this.getStat(stat, set, val);
-			var usesStatPoints = this.curTeam.format.includes('champions');
+			var usesStatPoints = SoupStore.isChampionsFormat(this.curTeam.format);
 			var supportsEVs = !this.curTeam.format.includes('letsgo') && !usesStatPoints;
 			var supportsAVs = !supportsEVs && this.curTeam.format.endsWith('norestrictions');
 			var step = usesStatPoints ? 1 : 4;
@@ -2945,12 +2945,12 @@
 		updateDetailsForm: function () {
 			var buf = '';
 			var set = this.curSet;
-			var isChampions = this.curTeam.format.includes('champions');
+			var isChampions = SoupStore.isChampionsFormat(this.curTeam.format);
 			var isLetsGo = this.curTeam.format.includes('letsgo');
 			var isBDSP = this.curTeam.format.includes('bdsp');
 			var isNatDex = this.curTeam.format.includes('nationaldex') || this.curTeam.format.includes('natdex');
 			var showHappiness = this.curTeam.gen < 8 || isNatDex || this.curTeam.format.includes('soupstore') ||
-				this.curTeam.format.includes('championsbrigade'); // see above
+				this.curTeam.format.includes('bbrigade'); // see above
 			var isHackmons = this.curTeam.format.includes('hackmons') || this.curTeam.format.endsWith('bh');
 			var species = this.curTeam.dex.species.get(set.species);
 			if (!set) return;
@@ -3054,12 +3054,12 @@
 			var set = this.curSet;
 			if (!set) return;
 			var species = this.curTeam.dex.species.get(set.species);
-			var isChampions = this.curTeam.format.includes('champions');
+			var isChampions = SoupStore.isChampionsFormat(this.curTeam.format);
 			var isLetsGo = this.curTeam.format.includes('letsgo');
 			var isBDSP = this.curTeam.format.includes('bdsp');
 			var isNatDex = this.curTeam.format.includes('nationaldex') || this.curTeam.format.includes('natdex');
 			var showHappiness = this.curTeam.gen < 8 || isNatDex || this.curTeam.format.includes('soupstore') ||
-				this.curTeam.format.includes('championsbrigade'); // see above
+				this.curTeam.format.includes('bbrigade'); // see above
 
 			// level
 			var level = parseInt(this.$chart.find('input[name=level]').val(), 10);
@@ -3582,7 +3582,7 @@
 			if (this.curTeam.format.includes('1v1') || this.curTeam.format.includes('categoryswap') ||
 				this.curTeam.format.includes('partnersincrime') || this.curTeam.format.includes('typesplit') ||
 				this.curTeam.format.includes('noholdsbarred') ||
-				this.curTeam.format.includes('champions')) return;
+				SoupStore.isChampionsFormat(this.curTeam.format)) return;
 			if (this.curTeam.format === 'gen7hiddentype') return;
 
 			var minAtk = true;
@@ -3669,7 +3669,7 @@
 				if (baseFormat.substr(-5) === 'draft') baseFormat = baseFormat.substr(0, baseFormat.length - 5);
 				if (!baseFormat) baseFormat = 'ou';
 				if (this.curTeam && this.curTeam.format) {
-					if (baseFormat.substr(0, 9) === 'champions' || baseFormat.substr(0, 10) === 'battlespot' ||
+					if (baseFormat.substr(0, 9) === 'champions' || baseFormat.includes('bbrigade') || baseFormat.substr(0, 10) === 'battlespot' ||
 						baseFormat.substr(0, 3) === 'bss' || baseFormat.substr(0, 3) === 'vgc' ||
 						baseFormat.substr(0, 14) === 'battlefestival') set.level = 50;
 					if (baseFormat.startsWith('lc') || baseFormat.endsWith('lc')) set.level = 5;
@@ -3708,7 +3708,7 @@
 		// Stat calculator
 
 		getStat: function (stat, set, evOverride, natureOverride) {
-			var usesStatPoints = this.curTeam.format.includes('champions');
+			var usesStatPoints = SoupStore.isChampionsFormat(this.curTeam.format);
 			var supportsEVs = !this.curTeam.format.includes('letsgo') && !usesStatPoints;
 			var supportsAVs = !supportsEVs;
 			if (!set) set = this.curSet;
@@ -3739,7 +3739,7 @@
 			if (evOverride !== undefined) ev = evOverride;
 			if (ev === undefined) ev = (this.curTeam.gen > 2 ? 0 : 252);
 
-			if (usesStatPoints && this.curTeam.format.includes('championsbrigade')) {
+			if (usesStatPoints && this.curTeam.format.includes('bbrigade')) {
 				// B+ Brigade: Level 50 Stat Points with real IVs (the first point is worth 4 EVs, the rest 8)
 				var spEv = ev > 0 ? ev * 8 - 4 : 0;
 				if (stat === 'hp') return baseStat === 1 ? 1 : Math.floor((2 * baseStat + iv + Math.floor(spEv / 4)) * 50 / 100) + 60;
@@ -3780,6 +3780,7 @@
 		getGen: function (format) {
 			format = '' + format;
 			if (!format) return 7;
+			if (format.includes('bbrigade')) return 9; // B+ Brigade's id has no generation prefix
 			if (format.substr(0, 3) !== 'gen') return 6;
 			return parseInt(format.substr(3, 1), 10) || 6;
 		}

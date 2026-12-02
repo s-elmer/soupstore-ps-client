@@ -16,7 +16,7 @@ import type { PSSearchResults } from "./battle-searchresults";
 
 /** Soup Store and B+ Brigade draft league formats (ids without the generation prefix), see soupstore/README.md */
 function isSoupStoreLeagueFormat(format: string) {
-	return format.startsWith('soupstore') || format.startsWith('championsbrigade');
+	return format.startsWith('soupstore') || format.startsWith('bbrigade');
 }
 
 export type SearchType = (
@@ -749,7 +749,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			this.formatType = 'natdexchampions';
 			this.dex = Dex.mod('champions' as ID);
 			// B+ Brigade is 4v4 doubles
-			if (format.startsWith('championsbrigade')) this.isDoubles = true;
+			if (format.startsWith('bbrigade')) this.isDoubles = true;
 		}
 		if (format.includes('champions') && !isLeagueFormat) {
 			this.formatType = 'champions';
