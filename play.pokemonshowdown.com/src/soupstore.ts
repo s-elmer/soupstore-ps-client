@@ -33,9 +33,9 @@ export const SoupStore = {
 	/** The format Champions teams are converted to */
 	teamFormat: 'gen9soupstoreseason4',
 
-	/** Season 4 and the B+ Brigade league formats */
+	/** Season 4 and the B+ Battle Classic league formats */
 	isSoupStoreFormat(formatid: string) {
-		return !!formatid && (formatid.includes('soupstore') || formatid.includes('bbrigade'));
+		return !!formatid && (formatid.includes('soupstore') || formatid.includes('bbattleclassic'));
 	},
 
 	/**

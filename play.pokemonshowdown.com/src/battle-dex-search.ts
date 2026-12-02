@@ -14,9 +14,9 @@
 import { Dex, type ModdedDex, TL, toID, type ID } from "./battle-dex";
 import type { PSSearchResults } from "./battle-searchresults";
 
-/** Soup Store and B+ Brigade draft league formats (ids without the generation prefix), see soupstore/README.md */
+/** Soup Store and B+ Battle Classic draft league formats (ids without the generation prefix), see soupstore/README.md */
 function isSoupStoreLeagueFormat(format: string) {
-	return format.startsWith('soupstore') || format.includes('bbrigade');
+	return format.startsWith('soupstore') || format.includes('bbattleclassic');
 }
 
 export type SearchType = (
@@ -679,7 +679,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 
 	protected formatType: 'doubles' | 'bdsp' | 'bdspdoubles' | 'rs' | 'frlg' | 'bw1' | 'letsgo' | 'metronome' | 'natdex' |
 		'nfe' | 'ssdlc1' | 'ssdlc1doubles' | 'predlc' | 'predlcdoubles' | 'svdlc1' | 'svdlc1doubles' | 'stadium' | 'lc' |
-		'champions' | 'championsdoubles' | 'natdexchampions' | 'natdexchampionsbrigade' | null = null;
+		'champions' | 'championsdoubles' | 'natdexchampions' | 'natdexchampionsbattleclassic' | null = null;
 	isDoubles = false;
 
 	/**
@@ -748,10 +748,10 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		if (isLeagueFormat) {
 			this.formatType = 'natdexchampions';
 			this.dex = Dex.mod('champions' as ID);
-			if (format.includes('bbrigade')) {
-				// B+ Brigade has its own data (Pokemon Champions December 2nd update) and is 4v4 doubles
-				this.formatType = 'natdexchampionsbrigade';
-				this.dex = Dex.mod('championsbrigade' as ID);
+			if (format.includes('bbattleclassic')) {
+				// B+ Battle Classic has its own data (Pokemon Champions December 2nd update) and is 4v4 doubles
+				this.formatType = 'natdexchampionsbattleclassic';
+				this.dex = Dex.mod('championsbattleclassic' as ID);
 				this.isDoubles = true;
 			}
 		}
@@ -952,7 +952,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		case 'champions': return 'champions';
 		case 'championsdoubles': return 'championsdoubles';
 		case 'natdexchampions': return 'natdexchampions';
-		case 'natdexchampionsbrigade': return 'natdexchampionsbrigade';
+		case 'natdexchampionsbattleclassic': return 'natdexchampionsbattleclassic';
 		default: return `gen${gen}`;
 		}
 	}
@@ -1392,7 +1392,13 @@ class BattleAbilitySearch extends BattleTypedSearch<'ability'> {
 		let abilitySet: SearchRow[] = [['header', TL`Abilities`]];
 
 		if (species.isMega) {
+			// Also list the Mega's own ability as a normal row, so it's searchable, shows its description
+			// and isn't labelled Illegal (the Mega's ability isn't one of the base species' abilities)
+			const megaAbility = toID(species.abilities['0']);
 			abilitySet.unshift(['html', `Will be <strong>${species.abilities['0']}</strong> after Mega Evolving.`]);
+			if (dex.abilities.get(megaAbility).exists) {
+				abilitySet.splice(1, 0, ['header', TL`Mega Evolution Ability`], ['ability', megaAbility]);
+			}
 			species = dex.species.get(species.baseSpecies);
 		}
 		abilitySet.push(['ability', toID(species.abilities['0'])]);

@@ -13,6 +13,17 @@
 .tabbar.maintabbar {
 	margin-left: 162px;
 }
+/* The new client (.ps-frame) lays out its logo inside the tab bar and uses a wide logo image
+   (Config.headerLogo), so the two rules above don't apply: no extra tab bar margin, and the logo
+   is centered in the 50px header. */
+.ps-frame .tabbar.maintabbar {
+	margin-left: 0;
+}
+.ps-frame .header .logo {
+	position: relative;
+	top: -2px;
+	margin: 0 6px 0 4px;
+}
 /* Keep the name and buttons in the top bar readable on green */
 .userbar .username,
 .userbar .usernametext {

@@ -22,14 +22,14 @@
 			return !!formatid && formatid.indexOf('champions') >= 0;
 		},
 
-		/** The Dex mod a Champions-based Soup Store/B+ Brigade format uses: B+ Brigade has its own */
+		/** The Dex mod a Champions-based Soup Store/B+ Battle Classic format uses: B+ Battle Classic has its own */
 		modFor: function (formatid) {
-			return formatid && formatid.indexOf('bbrigade') >= 0 ? 'championsbrigade' : 'champions';
+			return formatid && formatid.indexOf('bbattleclassic') >= 0 ? 'championsbattleclassic' : 'champions';
 		},
 
 		isSoupStoreFormat: function (formatid) {
-			// Season 4 and the B+ Brigade league formats
-			return !!formatid && (formatid.indexOf('soupstore') >= 0 || formatid.indexOf('bbrigade') >= 0);
+			// Season 4 and the B+ Battle Classic league formats
+			return !!formatid && (formatid.indexOf('soupstore') >= 0 || formatid.indexOf('bbattleclassic') >= 0);
 		},
 
 		/**

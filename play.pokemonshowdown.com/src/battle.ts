@@ -3547,8 +3547,8 @@ export class Battle {
 			if (this.format.usesChampionsData) {
 				this.dex = Dex.mod('champions' as ID);
 			}
-			if (this.format.id.includes('bbrigade')) {
-				this.dex = Dex.mod('championsbrigade' as ID);
+			if (this.format.id.includes('bbattleclassic')) {
+				this.dex = Dex.mod('championsbattleclassic' as ID);
 			}
 			this.log(args);
 			break;

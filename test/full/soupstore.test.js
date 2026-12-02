@@ -74,8 +74,8 @@ describe('Soup Store teambuilder', () => {
 	});
 });
 
-describe('B+ Brigade teambuilder', () => {
-	const key = 'championsbbrigadeseason2';
+describe('B+ Battle Classic teambuilder', () => {
+	const key = 'championsbbattleclassicseason2';
 
 	it('generates the format bans from the server rules', () => {
 		const table = BattleTeambuilderTable.natdexchampions;
@@ -88,7 +88,7 @@ describe('B+ Brigade teambuilder', () => {
 		for (const id of ['hiddenpower', 'assist', 'revivalblessing', 'darkvoid']) {
 			assert.ok(id in table.metagameMoveBans[key], id);
 		}
-		// Season 4's extra move bans aren't part of B+ Brigade
+		// Season 4's extra move bans aren't part of B+ Battle Classic
 		assert.ok(!('shedtail' in table.metagameMoveBans[key]));
 		assert.ok(!('lastrespects' in table.metagameMoveBans[key]));
 		assert.ok(table.metagameItemBans[key].quickclaw);
@@ -96,19 +96,19 @@ describe('B+ Brigade teambuilder', () => {
 	});
 
 	it('uses Champions Stat Points with editable IVs and Happiness', () => {
-		const format = new BattleFormat('gen9championsbbrigadeseason2');
+		const format = new BattleFormat('gen9championsbbattleclassicseason2');
 		assert.ok(format.isChampions);
 		assert.ok(format.editableIVs);
 		assert.equal(format.defaultLevel, 50);
 		assert.equal(format.gen, 9);
-		assert.equal(format.mod, 'championsbrigade');
+		assert.equal(format.mod, 'championsbattleclassic');
 		assert.equal(new BattleFormat('gen9championsvgc2026regmc').mod, 'champions');
 		assert.ok(!new BattleFormat('gen9soupstoreseason4').editableIVs);
 		assert.ok(!new BattleFormat('gen9championsvgc2026regmc').editableIVs);
 	});
 
-	it('uses the B+ Brigade mod data (Pokemon Champions December 2nd update)', () => {
-		const dex = Dex.mod('championsbrigade');
+	it('uses the B+ Battle Classic mod data (Pokemon Champions December 2nd update)', () => {
+		const dex = Dex.mod('championsbattleclassic');
 		assert.equal(dex.moves.get('rockslide').accuracy, 95);
 		assert.equal(dex.moves.get('screech').accuracy, 100);
 		assert.equal(dex.species.get('heatranmega').abilities[0], 'Water Compaction');
@@ -117,6 +117,9 @@ describe('B+ Brigade teambuilder', () => {
 		assert.ok(specialOrder.exists);
 		assert.equal(dex.text.get(specialOrder).desc, 'When this Pokemon enters a battle, its Sp. Atk stat is boosted by 1 stage.');
 		assert.ok(dex.text.get(dex.moves.get('rockslide')).shortDesc.includes('20%'));
+		// Toxic Boost doubles physical power here only
+		assert.match(dex.text.get(dex.abilities.get('toxicboost')).shortDesc, /2×/);
+		assert.match(Dex.mod('champions').text.get(Dex.mod('champions').abilities.get('toxicboost')).shortDesc, /1\.5×/);
 		// Season 4 and Champions keep the old data
 		for (const mod of ['champions']) {
 			assert.equal(Dex.mod(mod).moves.get('rockslide').accuracy, 90);
@@ -124,22 +127,50 @@ describe('B+ Brigade teambuilder', () => {
 		}
 	});
 
-	it('lists the new moves for B+ Brigade only', () => {
-		const brigade = 'gen9championsbbrigadeseason2';
-		// Moves that are new to these Pokemon (others in the update were already in their National Dex learnsets)
-		for (const [species, move] of [['Emboar', 'slackoff'], ['Vaporeon', 'playrough']]) {
-			assert.ok(learnableMoves(species, brigade).includes(move), `${species} ${move}`);
+	it('lists the new moves for B+ Battle Classic only', () => {
+		const battleClassic = 'gen9championsbbattleclassicseason2';
+		// Moves that are new to these Pokemon (others in the update, like Regirock's Counter, were already in their
+		// National Dex learnsets)
+		for (const [species, move] of [
+			['Emboar', 'slackoff'], ['Vaporeon', 'playrough'], ['Terrakion', 'headsmash'], ['Virizion', 'hornleech'],
+			['Grafaiai', 'toxicspikes'], ['Regieleki', 'safeguard'], ['Regice', 'mirrorcoat'], ['Registeel', 'metalburst'],
+			['Zangoose', 'fakeout'], ['Porygon-Z', 'selfdestruct'], ['Porygon-Z', 'voltswitch'],
+		]) {
+			assert.ok(learnableMoves(species, battleClassic).includes(move), `${species} ${move}`);
 			assert.ok(!learnableMoves(species).includes(move), `${species} ${move} in Season 4`);
 		}
 	});
 
-	it('treats Mega Heatran and Mega Tatsugiri as legal in B+ Brigade only', () => {
-		const table = BattleTeambuilderTable.natdexchampionsbrigade;
+	it('treats Mega Heatran and Mega Tatsugiri as legal in B+ Battle Classic only', () => {
+		const table = BattleTeambuilderTable.natdexchampionsbattleclassic;
 		const season4 = BattleTeambuilderTable.natdexchampions;
 		for (const id of ['heatranmega', 'tatsugiricurlymega', 'tatsugiridroopymega', 'tatsugiristretchymega']) {
 			assert.ok(table.tiers.includes(id), id);
-			assert.ok(!(id in table.metagameBans.championsbbrigadeseason2), id);
+			assert.ok(!(id in table.metagameBans.championsbbattleclassicseason2), id);
 			assert.ok(!season4.tiers.includes(id), id);
 		}
+	});
+});
+
+describe('Mega abilities in the ability search', () => {
+	const battleClassic = 'gen9championsbbattleclassicseason2';
+	function abilityRows(species, format) {
+		const search = new DexSearch('', 'ability', format);
+		search.setType('ability', format, {species, moves: []});
+		return search.typedSearch.getResults();
+	}
+
+	it('lists the Mega ability as a legal row for a Mega species', () => {
+		const rows = abilityRows('Tatsugiri-Curly-Mega', battleClassic);
+		assert.ok(rows.some(([type, id]) => type === 'ability' && id === 'specialorder'));
+		const search = new DexSearch('', 'ability', battleClassic);
+		search.setType('ability', battleClassic, {species: 'Tatsugiri-Curly-Mega', moves: []});
+		search.typedSearch.getResults();
+		assert.equal(search.illegalLabel('specialorder'), null);
+	});
+
+	it('makes mod-only abilities searchable', () => {
+		const index = require(data + 'search-index.js').BattleSearchIndex;
+		assert.ok(index.some(([id, type]) => id === 'specialorder' && type === 'ability'));
 	});
 });
