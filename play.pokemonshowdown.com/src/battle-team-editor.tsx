@@ -650,7 +650,7 @@ export class TeamEditorState extends PSModel {
 		const baseStat = species.baseStats[stat];
 		const iv = ivOverride;
 		const ev = evOverride ?? set.evs?.[stat] ?? (this.gen > 2 ? 0 : 252);
-		// B+ Brigade has real IVs: the first Stat Point is worth 4 EVs and the rest 8 (as on the server)
+		// B+ Battle Classic has real IVs: the first Stat Point is worth 4 EVs and the rest 8 (as on the server)
 		const realIVs = this.format.isChampions && this.format.editableIVs;
 		const calcEv = realIVs ? (ev > 0 ? ev * 8 - 4 : 0) : ev;
 

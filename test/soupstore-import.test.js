@@ -90,12 +90,12 @@ describe('SoupStore format filtering', () => {
 	it('hides other formats unless all formats are shown', () => {
 		assert.equal(load({}, formats).isFormatHidden('gen9ou'), true);
 		assert.equal(load({}, formats).isFormatHidden('gen9soupstoreseason4'), false);
-		// B+ Brigade formats are ours too
-		assert.equal(load({}, formats).isFormatHidden('gen9championsbbrigadeseason2'), false);
+		// B+ Battle Classic formats are ours too
+		assert.equal(load({}, formats).isFormatHidden('gen9championsbbattleclassicseason2'), false);
 		assert.equal(load({}, formats).isFormatHidden('gen9championsnatdexdraft'), true);
-		assert.equal(load({}, formats).isChampionsFormat('gen9championsbbrigadeseason2'), true);
+		assert.equal(load({}, formats).isChampionsFormat('gen9championsbbattleclassicseason2'), true);
 		assert.equal(load({}, formats).isChampionsFormat('gen9championsvgc2026regmc'), true);
-		assert.equal(load({}, formats).modFor('gen9championsbbrigadeseason2'), 'championsbrigade');
+		assert.equal(load({}, formats).modFor('gen9championsbbattleclassicseason2'), 'championsbattleclassic');
 		assert.equal(load({}, formats).modFor('gen9soupstoreseason4'), 'champions');
 		assert.equal(load({}, formats).isChampionsFormat('gen9ou'), false);
 		assert.equal(load({allformats: true}, formats).isFormatHidden('gen9ou'), false);

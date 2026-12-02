@@ -9,7 +9,9 @@ Config.bannedHosts = [];
 // Shown in browser tabs, e.g. "Lobby - Soup Store Showdown"
 Config.title = 'Soup Store Showdown';
 // The new client's header shows this wide logo where upstream has a square icon
-Config.headerLogo = { src: '/pokemonshowdownbeta.png', width: 146, height: 44 };
+Config.headerLogo = {
+	src: '/pokemonshowdownbeta.png', srcSet: '/pokemonshowdownbeta@2x.png 2x', width: 146, height: 44,
+};
 
 // Links to these domains open without a "this link leads outside" warning in chat.
 Config.whitelist = [

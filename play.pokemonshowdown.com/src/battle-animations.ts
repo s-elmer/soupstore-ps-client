@@ -1836,7 +1836,7 @@ export class PokemonSprite extends Sprite {
 		healblock: ['Heal Block', 'bad'],
 		yawn: ['Drowsy', 'bad'],
 		flashfire: ['Flash Fire', 'good'],
-		fireboost: ['Fire Boost', 'good'], // B+ Brigade
+		fireboost: ['Fire Boost', 'good'], // B+ Battle Classic
 		imprison: ['Imprisoning foe', 'good'],
 		autotomize: ['Lightened', 'neutral'],
 		miracleeye: ['Miracle Eye', 'bad'],

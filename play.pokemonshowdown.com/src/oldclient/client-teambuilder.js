@@ -1300,7 +1300,7 @@
 			// Soup Store formats don't count as National Dex here (that also turns on Hidden Power and Hyper Training),
 			// but have Return and Frustration, so they get the Happiness field too
 			var showHappiness = this.curTeam.gen < 8 || isNatDex || baseFormat.includes('soupstore') ||
-				baseFormat.includes('bbrigade');
+				baseFormat.includes('bbattleclassic');
 			var isVGC = baseFormat.includes('battlespot') || baseFormat.includes('bss') ||
 				baseFormat.includes('vgc') || baseFormat.includes('battlefestival');
 			var isLC = baseFormat.startsWith('lc') || baseFormat.endsWith('lc');
@@ -2493,8 +2493,8 @@
 			}
 			buf += '</div>';
 
-			// B+ Brigade: Champions Stat Points, but IVs are editable
-			var editableIVs = baseFormat.includes('bbrigade');
+			// B+ Battle Classic: Champions Stat Points, but IVs are editable
+			var editableIVs = baseFormat.includes('bbattleclassic');
 			if (!usesStatPoints || editableIVs) {
 				if (this.curTeam.gen > 2) {
 					buf += '<div class="col ivcol"><div><strong>IVs</strong></div>';
@@ -2950,7 +2950,7 @@
 			var isBDSP = this.curTeam.format.includes('bdsp');
 			var isNatDex = this.curTeam.format.includes('nationaldex') || this.curTeam.format.includes('natdex');
 			var showHappiness = this.curTeam.gen < 8 || isNatDex || this.curTeam.format.includes('soupstore') ||
-				this.curTeam.format.includes('bbrigade'); // see above
+				this.curTeam.format.includes('bbattleclassic'); // see above
 			var isHackmons = this.curTeam.format.includes('hackmons') || this.curTeam.format.endsWith('bh');
 			var species = this.curTeam.dex.species.get(set.species);
 			if (!set) return;
@@ -3059,7 +3059,7 @@
 			var isBDSP = this.curTeam.format.includes('bdsp');
 			var isNatDex = this.curTeam.format.includes('nationaldex') || this.curTeam.format.includes('natdex');
 			var showHappiness = this.curTeam.gen < 8 || isNatDex || this.curTeam.format.includes('soupstore') ||
-				this.curTeam.format.includes('bbrigade'); // see above
+				this.curTeam.format.includes('bbattleclassic'); // see above
 
 			// level
 			var level = parseInt(this.$chart.find('input[name=level]').val(), 10);
@@ -3669,7 +3669,7 @@
 				if (baseFormat.substr(-5) === 'draft') baseFormat = baseFormat.substr(0, baseFormat.length - 5);
 				if (!baseFormat) baseFormat = 'ou';
 				if (this.curTeam && this.curTeam.format) {
-					if ((baseFormat.substr(0, 9) === 'champions' && Dex.formats.get(this.curTeam.format).defaultLevel === 50) || baseFormat.includes('bbrigade') || baseFormat.substr(0, 10) === 'battlespot' ||
+					if ((baseFormat.substr(0, 9) === 'champions' && Dex.formats.get(this.curTeam.format).defaultLevel === 50) || baseFormat.includes('bbattleclassic') || baseFormat.substr(0, 10) === 'battlespot' ||
 						baseFormat.substr(0, 3) === 'bss' || baseFormat.substr(0, 3) === 'vgc' ||
 						baseFormat.substr(0, 14) === 'battlefestival') set.level = 50;
 					if (baseFormat.startsWith('lc') || baseFormat.endsWith('lc')) set.level = 5;
@@ -3739,8 +3739,8 @@
 			if (evOverride !== undefined) ev = evOverride;
 			if (ev === undefined) ev = (this.curTeam.gen > 2 ? 0 : 252);
 
-			if (usesStatPoints && this.curTeam.format.includes('bbrigade')) {
-				// B+ Brigade: Level 50 Stat Points with real IVs (the first point is worth 4 EVs, the rest 8)
+			if (usesStatPoints && this.curTeam.format.includes('bbattleclassic')) {
+				// B+ Battle Classic: Level 50 Stat Points with real IVs (the first point is worth 4 EVs, the rest 8)
 				var spEv = ev > 0 ? ev * 8 - 4 : 0;
 				if (stat === 'hp') return baseStat === 1 ? 1 : Math.floor((2 * baseStat + iv + Math.floor(spEv / 4)) * 50 / 100) + 60;
 				var spVal = Math.floor((2 * baseStat + iv + Math.floor(spEv / 4)) * 50 / 100) + 5;

@@ -67,7 +67,7 @@ export interface PSConfig {
 	/** Soup Store: URL of the live news API */
 	newsURL?: string;
 	/** Soup Store: a wide logo image for the horizontal header, instead of the square icon */
-	headerLogo?: { src: string, width: number, height: number } | null;
+	headerLogo?: { src: string, srcSet?: string, width: number, height: number } | null;
 	/** Soup Store: "Log in with Pokémon Showdown" settings */
 	oauth?: { clientId?: string, root?: string, usersRoot?: string } | null;
 }

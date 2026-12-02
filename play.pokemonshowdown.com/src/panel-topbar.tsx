@@ -311,6 +311,7 @@ export class PSHeader extends preact.Component {
 						<img
 							class="logo"
 							src={Config.headerLogo?.src ?? `https://${Config.routes.client}/iconbeta.png`}
+							srcSet={Config.headerLogo?.srcSet}
 							alt={Config.title ?? "Pokémon Showdown! (beta)"}
 							width={Config.headerLogo?.width ?? 48} height={Config.headerLogo?.height ?? 48}
 						/>

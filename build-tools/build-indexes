@@ -10,8 +10,8 @@ fs.mkdirSync('play.pokemonshowdown.com/data', { recursive: true });
 
 const noUpdate = process.argv.includes('--no-update');
 
-// Soup Store and B+ Brigade draft league formats (see soupstore/README.md)
-const isLeagueFormat = id => id.includes('soupstore') || id.includes('bbrigade');
+// Soup Store and B+ Battle Classic draft league formats (see soupstore/README.md)
+const isLeagueFormat = id => id.includes('soupstore') || id.includes('bbattleclassic');
 if (!fs.existsSync('caches/pokemon-showdown')) {
 	if (noUpdate) {
 		console.error('Missing caches/pokemon-showdown. Check out the server before using --no-update.');
@@ -58,10 +58,20 @@ function requireNoCache(pathSpec) {
 
 	let index = [];
 
+	// Abilities that only exist in a mod we ship (e.g. B+ Battle Classic's Special Order) must be searchable too
+	const modOnlyAbilities = {};
+	for (const mod of CLIENT_MODS) {
+		const modAbilities = Dex.mod(mod).data.Abilities;
+		for (const id in modAbilities) {
+			if (!Dex.data.Abilities[id]) modOnlyAbilities[id] = modAbilities[id].name;
+		}
+	}
+
 	index = index.concat(Object.keys(Dex.data.Pokedex).map(x => x + ' pokemon'));
 	index = index.concat(Object.keys(Dex.data.Moves).map(x => x + ' move'));
 	index = index.concat(Object.keys(Dex.data.Items).map(x => x + ' item'));
 	index = index.concat(Object.keys(Dex.data.Abilities).map(x => x + ' ability'));
+	index = index.concat(Object.keys(modOnlyAbilities).map(x => x + ' ability'));
 	index = index.concat(Object.keys(Dex.data.TypeChart).map(x => toID(x) + ' type'));
 	index = index.concat(['physical', 'special', 'status'].map(x => toID(x) + ' category'));
 	index = index.concat([
@@ -151,6 +161,9 @@ function requireNoCache(pathSpec) {
 		const name = Dex.data.Abilities[id].name;
 		generateAlias(id, name, 'ability');
 	}
+	for (const id in modOnlyAbilities) {
+		generateAlias(id, modOnlyAbilities[id], 'ability');
+	}
 
 	// hardcode ultra beasts
 	const ultraBeasts = {
@@ -210,7 +223,7 @@ function requireNoCache(pathSpec) {
 		case 'pokemon': name = Dex.species.get(id).name; break;
 		case 'move': name = Dex.moves.get(id).name; break;
 		case 'item': name = Dex.items.get(id).name; break;
-		case 'ability': name = Dex.abilities.get(id).name; break;
+		case 'ability': name = Dex.abilities.get(id).name || modOnlyAbilities[id] || ''; break;
 		case 'article': name = BattleArticleTitles[id] || ''; break;
 		}
 		let res = '';
@@ -272,7 +285,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 	const LC = GENS.map(num => num + 0.7);
 	const STADIUM = [2.04, 1.04];
 	const NATDEX = [9.1, 8.1];
-	// 68 = natdex champs, 69 = natdex champs with the B+ Brigade mod (see soupstore/README.md)
+	// 68 = natdex champs, 69 = natdex champs with the B+ Battle Classic mod (see soupstore/README.md)
 	const CHAMPIONS = [9.67, 9.68, 9.69, -9.67];
 	const OTHER = [
 		9.9, 9.6, 9.411, 9.41, 9.401, 9.4, 9.33, 9.2, -9.4, -9.401,
@@ -299,8 +312,8 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 		const isGen9BH = genIdent === 9.9;
 		const isSSB = genIdent === 9.6;
 		const isChampions = (genIdent === 9.67 || genIdent === -9.67);
-		const isNDBrigade = genIdent === 9.69;
-		const isNDChampions = genIdent === 9.68 || isNDBrigade;
+		const isNDBattleClassic = genIdent === 9.69;
+		const isNDChampions = genIdent === 9.68 || isNDBattleClassic;
 		const genNum = Math.floor(isDoubles ? -genIdent : genIdent);
 		const isBW1 = genIdent === 5.1;
 		const isRS = genIdent === 3.1;
@@ -317,7 +330,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			if (isBW1) genStr += 'bw1';
 			if (isRS) genStr += 'rs';
 			if (isFRLG) genStr += 'frlg';
-			if (isChampions || isNDChampions) genStr = isNDBrigade ? 'championsbrigade' : 'champions';
+			if (isChampions || isNDChampions) genStr = isNDBattleClassic ? 'championsbattleclassic' : 'champions';
 			return genStr;
 		})();
 		// process.stdout.write("" + gen + (isDoubles ? " doubles" : "") + "... ");
@@ -566,7 +579,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			BattleTeambuilderTable['champions'].overrideTier = overrideTier;
 			BattleTeambuilderTable['champions'].formatSlices = formatSlices;
 		} else if (isNDChampions) {
-			const tableName = isNDBrigade ? 'natdexchampionsbrigade' : 'natdexchampions';
+			const tableName = isNDBattleClassic ? 'natdexchampionsbattleclassic' : 'natdexchampions';
 			BattleTeambuilderTable[tableName] = {};
 			BattleTeambuilderTable[tableName].learnsets = {};
 			BattleTeambuilderTable[tableName].tiers = tiers;
@@ -640,9 +653,9 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			BattleTeambuilderTable[tableName].metagameItemBans = metagameItemBans;
 			BattleTeambuilderTable[tableName].metagameAbilityBans = metagameAbilityBans;
 			BattleTeambuilderTable[tableName].metagameComplexBans = metagameComplexBans;
-			if (isNDBrigade) {
-				// The B+ Brigade mod's own table (tier overrides for ModdedDex), like 'champions' above
-				BattleTeambuilderTable['championsbrigade'] = {
+			if (isNDBattleClassic) {
+				// The B+ Battle Classic mod's own table (tier overrides for ModdedDex), like 'champions' above
+				BattleTeambuilderTable['championsbattleclassic'] = {
 					learnsets: {}, tiers, items, metagameBans, overrideTier, formatSlices,
 				};
 			}
@@ -1163,21 +1176,21 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			}
 		}
 	}
-	// B+ Brigade: the same, with its mod's Champions learnsets (Pokemon Champions December 2nd update)
-	const BrigadeLearnsets = Dex.mod('championsbrigade').data.Learnsets;
-	const brigadeTable = BattleTeambuilderTable['natdexchampionsbrigade'];
+	// B+ Battle Classic: the same, with its mod's Champions learnsets (Pokemon Champions December 2nd update)
+	const BattleClassicLearnsets = Dex.mod('championsbattleclassic').data.Learnsets;
+	const battleClassicTable = BattleTeambuilderTable['natdexchampionsbattleclassic'];
 	for (const id in learnsets) {
-		brigadeTable.learnsets[id] = { ...learnsets[id] };
-		const species = Dex.mod('championsbrigade').species.get(id);
+		battleClassicTable.learnsets[id] = { ...learnsets[id] };
+		const species = Dex.mod('championsbattleclassic').species.get(id);
 		if (species.isNonstandard) continue;
-		const learnset = BrigadeLearnsets[id]?.learnset;
+		const learnset = BattleClassicLearnsets[id]?.learnset;
 		if (!learnset) continue;
 		for (const moveid in learnset) {
-			if (moveid in brigadeTable.learnsets[id]) {
-				if (brigadeTable.learnsets[id][moveid].includes('9')) continue;
-				brigadeTable.learnsets[id][moveid] += '9a';
+			if (moveid in battleClassicTable.learnsets[id]) {
+				if (battleClassicTable.learnsets[id][moveid].includes('9')) continue;
+				battleClassicTable.learnsets[id][moveid] += '9a';
 			} else {
-				brigadeTable.learnsets[id][moveid] = '9a';
+				battleClassicTable.learnsets[id][moveid] = '9a';
 			}
 		}
 	}
@@ -1539,7 +1552,7 @@ process.stdout.write("Building `data/moves,items,abilities,typechart,learnsets.j
 
 {
 	const Abilities = requireNoCache('../caches/pokemon-showdown/dist/data/abilities.js').Abilities;
-	// Abilities that only exist in a mod we ship (e.g. B+ Brigade's Special Order) need a base entry
+	// Abilities that only exist in a mod we ship (e.g. B+ Battle Classic's Special Order) need a base entry
 	for (const mod of CLIENT_MODS) {
 		for (const id in Dex.mod(mod).data.Abilities) {
 			if (Abilities[id]) continue;

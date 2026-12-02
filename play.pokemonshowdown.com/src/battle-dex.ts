@@ -311,8 +311,8 @@ function getTextEntry(effect: TranslatableEffect, modid: string, gen: number, la
 		if (localizedGen && typeof localizedGen === 'object') assignTextFields(entry, localizedGen);
 	}
 	if (!/^gen\d+$/.test(modid)) {
-		// B+ Brigade is built on Champions, so it also gets the Champions text
-		for (const textMod of modid === 'championsbrigade' ? ['champions', modid] : [modid]) {
+		// B+ Battle Classic is built on Champions, so it also gets the Champions text
+		for (const textMod of modid === 'championsbattleclassic' ? ['champions', modid] : [modid]) {
 			const englishMod = english[textMod];
 			const localizedMod = localized[textMod];
 			if (englishMod && typeof englishMod === 'object') assignTextFields(entry, englishMod);
@@ -1309,8 +1309,8 @@ export class ModdedDex {
 	constructor(modid: ID) {
 		this.modid = modid;
 		let gen = parseInt(modid.charAt(3), 10);
-		if (this.modid === 'champions' || this.modid === 'championsbrigade') gen = 9;
-		if ((modid !== 'champions' && modid !== 'championsbrigade' && !modid.startsWith('gen')) || !gen) {
+		if (this.modid === 'champions' || this.modid === 'championsbattleclassic') gen = 9;
+		if ((modid !== 'champions' && modid !== 'championsbattleclassic' && !modid.startsWith('gen')) || !gen) {
 			throw new Error("Unsupported modid");
 		}
 		this.gen = gen;

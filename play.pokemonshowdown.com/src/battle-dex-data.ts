@@ -68,9 +68,9 @@ export class BattleFormat implements FormatData {
 	isNatDex: boolean;
 	isBDSP: boolean;
 	isChampions: boolean;
-	/** B+ Brigade: Champions Stat Points, but with editable IVs and Happiness */
+	/** B+ Battle Classic: Champions Stat Points, but with editable IVs and Happiness */
 	editableIVs: boolean;
-	/** Soup Store league format (Season 4 or B+ Brigade), see soupstore/README.md */
+	/** Soup Store league format (Season 4 or B+ Battle Classic), see soupstore/README.md */
 	isSoupStore: boolean;
 	/** Uses Champions data (moves, PP, mechanics): Champions formats and Soup Store ones */
 	usesChampionsData: boolean;
@@ -90,8 +90,8 @@ export class BattleFormat implements FormatData {
 		this.isNatDex = id.includes('nationaldex') || id.includes('natdex');
 		this.isBDSP = id.includes('bdsp');
 		this.isChampions = id.includes('champions');
-		this.editableIVs = id.includes('bbrigade');
-		this.isSoupStore = id.includes('soupstore') || id.includes('bbrigade');
+		this.editableIVs = id.includes('bbattleclassic');
+		this.isSoupStore = id.includes('soupstore') || id.includes('bbattleclassic');
 		this.usesChampionsData = this.isChampions || this.isSoupStore;
 		this.noTera = this.isChampions || this.isSoupStore;
 		this.allowMultipleMegas = id.includes('mega');
@@ -101,8 +101,8 @@ export class BattleFormat implements FormatData {
 		if (this.gen === 9 && this.isChampions) this.mod = 'champions' as ID;
 		// Soup Store formats use Champions data (see soupstore/README.md)
 		if (this.gen === 9 && this.usesChampionsData) this.mod = 'champions' as ID;
-		// B+ Brigade has its own mod on top of Champions (see soupstore/README.md)
-		if (this.gen === 9 && id.includes('bbrigade')) this.mod = 'championsbrigade' as ID;
+		// B+ Battle Classic has its own mod on top of Champions (see soupstore/README.md)
+		if (this.gen === 9 && id.includes('bbattleclassic')) this.mod = 'championsbattleclassic' as ID;
 		if (id.includes('almostanyability') || id.includes('aaa')) this.abilityLegality = 'hackmons';
 		if (id.includes('hackmons') || id.includes('bh')) {
 			this.formeLegality = 'hackmons';
