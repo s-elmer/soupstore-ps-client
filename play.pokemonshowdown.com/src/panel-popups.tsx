@@ -3,6 +3,7 @@ import { toID, toRoomid, toUserid, Dex, PSUtils, TL } from "./battle-dex";
 import type { ID } from "./battle-dex-data";
 import { BattleLog } from "./battle-log";
 import { PSLoginServer } from "./client-connection";
+import { SoupStoreLogin } from "./soupstore-login";
 import { PSBackground } from "./client-core";
 import {
 	PS, PSRoom, Config, type PSRoomFocusOptions, type RoomOptions, type PSLoginState, type RoomID,
@@ -988,6 +989,10 @@ class LoginPanel extends PSRoomPanel {
 		this.props.room.args = null;
 		this.forceUpdate();
 	};
+	soupstoreLogin = (ev: Event) => {
+		ev.preventDefault();
+		SoupStoreLogin.start();
+	};
 	handleShowPassword = (ev: Event) => {
 		ev.preventDefault();
 		ev.stopImmediatePropagation();
@@ -1047,6 +1052,19 @@ class LoginPanel extends PSRoomPanel {
 						</>
 					)} {}
 				</p>
+				{SoupStoreLogin.enabled() && !PS.user.loggingIn && !loginState?.needsPassword && !loginState?.needsGoogle && <>
+					<hr />
+					<p class="buttonbar">
+						<button type="button" class="button" onClick={this.soupstoreLogin}>
+							<strong>Log in with Pok&eacute;mon Showdown</strong>
+						</button>
+					</p>
+					<p><small>
+						Stay logged in without typing your password. You need to be logged in at {}
+						<a href="https://play.pokemonshowdown.com/" target="_blank" rel="noopener">play.pokemonshowdown.com</a> {}
+						in this browser first.
+					</small></p>
+				</>}
 				{loginState?.name && <div>
 					<p>
 						<i class="fa fa-level-up fa-rotate-90" aria-hidden></i> <strong>{TL`if not:`}</strong>

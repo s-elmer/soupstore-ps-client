@@ -18,6 +18,7 @@ import { Dex, TL, toID, type ID } from './battle-dex';
 import { BattleTextParser, type Args } from './battle-text-parser';
 import type { BattleRoom } from './panel-battle';
 import { Teams } from './battle-teams';
+import { SoupStoreLogin } from './soupstore-login';
 import type preact from '../js/lib/preact';
 
 export const VERTICAL_HEADER_WIDTH = 240;
@@ -66,7 +67,7 @@ export interface PSConfig {
 	/** Soup Store: URL of the live news API */
 	newsURL?: string;
 	/** Soup Store: "Log in with Pokémon Showdown" settings */
-	oauth?: { clientId?: string } | null;
+	oauth?: { clientId?: string, root?: string, usersRoot?: string } | null;
 }
 export declare const Config: PSConfig;
 
@@ -148,6 +149,8 @@ class PSPrefs extends PSStreamModel<string | null> {
 	openformats: { [section: string]: boolean | undefined } | null = null;
 	/** Soup Store: show formats other than ours in the format lists */
 	allformats: boolean | null = null;
+	/** Soup Store: which type matchups boxes are expanded in the team editor */
+	soupstorematchups: { cards?: boolean, summary?: boolean } | null = null;
 
 	/* Teambuilder preferences */
 	teameditorspacious: boolean | null = null;
@@ -832,8 +835,10 @@ class PSUser extends PSStreamModel<PSLoginState | null> {
 		);
 		PS.send(`/logout`);
 		PS.connection?.disconnect();
+		// Soup Store: forget the saved Pokémon Showdown login too (see soupstore-login.ts)
+		SoupStoreLogin.clear();
 
-		PS.alert(TL`You have been logged out and disconnected.\n\nIf you wanted to change your name while staying connected, use the 'Change Name' button or the '/nick' command.`);
+		PS.alert(TL`You have been logged out and disconnected.\n\nIf you wanted to change your name while staying connected, use the 'Change Name' button or the '/nick' command.` + SoupStoreLogin.logoutNote());
 		this.name = "";
 		this.group = '';
 		this.userid = "" as ID;
