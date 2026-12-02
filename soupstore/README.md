@@ -9,13 +9,13 @@ The client is licensed under the **AGPLv3** (see [`LICENSE`](../LICENSE)); this 
 - `master`: an untouched copy of upstream `smogon/pokemon-showdown-client`
 - `soupstore` (default): our changes on top of it
 
-To pull in upstream changes:
+`master` must stay a pure mirror: never commit to it. To pull in upstream changes:
 
 ```bash
-git fetch upstream
-git switch master && git merge --ff-only upstream/master && git push origin master
-git switch soupstore && git merge master
+./soupstore/sync-upstream.sh --push
 ```
+
+It fast-forwards `master` to `upstream/master`, cuts `claude/upstream-sync-YYYY-MM` from `origin/soupstore`, merges `master` into it and runs `npm run build`, `typecheck` and `npm test`. Push the branch and open a PR into `soupstore`. On conflicts it stops with the merge in progress; the usual hot spots are the `soupstore`/`isChampions` checks in `battle*.ts`, `battle-team-editor.tsx`, `oldclient/client-*.js` and `build-tools/build-indexes`. The server repo has the same script (`deploy/sync-upstream.sh`); sync both together.
 
 ## What we changed
 
