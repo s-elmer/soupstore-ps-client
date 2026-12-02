@@ -17,9 +17,14 @@
 		/** The format Champions teams are converted to */
 		teamFormat: 'gen9soupstoreseason4',
 
-		/** Champions formats: ids with "champions" in them, and B+ Brigade (whose id has none) */
+		/** Champions formats: ids with "champions" in them */
 		isChampionsFormat: function (formatid) {
-			return !!formatid && (formatid.indexOf('champions') >= 0 || formatid.indexOf('bbrigade') >= 0);
+			return !!formatid && formatid.indexOf('champions') >= 0;
+		},
+
+		/** The Dex mod a Champions-based Soup Store/B+ Brigade format uses: B+ Brigade has its own */
+		modFor: function (formatid) {
+			return formatid && formatid.indexOf('bbrigade') >= 0 ? 'championsbrigade' : 'champions';
 		},
 
 		isSoupStoreFormat: function (formatid) {

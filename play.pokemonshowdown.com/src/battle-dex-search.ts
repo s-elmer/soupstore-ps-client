@@ -16,7 +16,7 @@ import type { PSSearchResults } from "./battle-searchresults";
 
 /** Soup Store and B+ Brigade draft league formats (ids without the generation prefix), see soupstore/README.md */
 function isSoupStoreLeagueFormat(format: string) {
-	return format.startsWith('soupstore') || format.startsWith('bbrigade');
+	return format.startsWith('soupstore') || format.includes('bbrigade');
 }
 
 export type SearchType = (
@@ -679,7 +679,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 
 	protected formatType: 'doubles' | 'bdsp' | 'bdspdoubles' | 'rs' | 'frlg' | 'bw1' | 'letsgo' | 'metronome' | 'natdex' |
 		'nfe' | 'ssdlc1' | 'ssdlc1doubles' | 'predlc' | 'predlcdoubles' | 'svdlc1' | 'svdlc1doubles' | 'stadium' | 'lc' |
-		'champions' | 'natdexchampions' | null = null;
+		'champions' | 'natdexchampions' | 'natdexchampionsbrigade' | null = null;
 	isDoubles = false;
 
 	/**
@@ -748,8 +748,12 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		if (isLeagueFormat) {
 			this.formatType = 'natdexchampions';
 			this.dex = Dex.mod('champions' as ID);
-			// B+ Brigade is 4v4 doubles
-			if (format.startsWith('bbrigade')) this.isDoubles = true;
+			if (format.includes('bbrigade')) {
+				// B+ Brigade has its own data (Pokemon Champions December 2nd update) and is 4v4 doubles
+				this.formatType = 'natdexchampionsbrigade';
+				this.dex = Dex.mod('championsbrigade' as ID);
+				this.isDoubles = true;
+			}
 		}
 		if (format.includes('champions') && !isLeagueFormat) {
 			this.formatType = 'champions';
@@ -928,6 +932,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		if (this.formatType === 'frlg') table = table['gen3frlg'];
 		if (this.formatType === 'champions') table = table['champions'];
 		if (this.formatType === 'natdexchampions') table = table['natdexchampions'];
+		if (this.formatType === 'natdexchampionsbrigade') table = table['natdexchampionsbrigade'];
 		if (speciesid in table.learnsets) return speciesid;
 		const species = this.dex.species.get(speciesid);
 		if (!species.exists) return '' as ID;
@@ -1001,6 +1006,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			if (this.formatType === 'frlg') table = table['gen3frlg'];
 			if (this.formatType === 'champions') table = table['champions'];
 			if (this.formatType === 'natdexchampions') table = table['natdexchampions'];
+			if (this.formatType === 'natdexchampionsbrigade') table = table['natdexchampionsbrigade'];
 			let learnset = table.learnsets[learnsetid];
 			const eggMovesOnly = this.eggMovesOnly(learnsetid, speciesid);
 			if (learnset && (moveid in learnset) && (!this.format.startsWith('tradebacks') ? learnset[moveid].includes(genChar) :
@@ -1038,6 +1044,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			this.formatType === 'stadium' ? `gen${gen}stadium${gen > 1 ? gen : ''}` :
 			this.formatType === 'champions' ? `champions` :
 			this.formatType === 'natdexchampions' ? `natdexchampions` :
+			this.formatType === 'natdexchampionsbrigade' ? `natdexchampionsbrigade` :
 			`gen${gen}`;
 		if (table?.[tableKey]) {
 			table = table[tableKey];
@@ -1141,6 +1148,8 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 			table = table[`champions`];
 		} else if (this.formatType === 'natdexchampions') {
 			table = table[`natdexchampions`];
+		} else if (this.formatType === 'natdexchampionsbrigade') {
+			table = table[`natdexchampionsbrigade`];
 		} else if (isVGCOrBS) {
 			table = table[`gen${dex.gen}vgc`];
 		} else if (dex.gen === 9 && isHackmons && !this.formatType) {
@@ -1522,6 +1531,8 @@ class BattleItemSearch extends BattleTypedSearch<'item'> {
 			table = table[`champions`];
 		} else if (this.formatType === 'natdexchampions') {
 			table = table[`natdexchampions`];
+		} else if (this.formatType === 'natdexchampionsbrigade') {
+			table = table[`natdexchampionsbrigade`];
 		} else if (this.dex.gen < 9) {
 			table = table[`gen${this.dex.gen}`];
 		}
@@ -1911,6 +1922,7 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 		if (this.formatType === 'frlg') lsetTable = lsetTable['gen3frlg'];
 		if (this.formatType === 'champions') lsetTable = lsetTable['champions'];
 		if (this.formatType === 'natdexchampions') lsetTable = lsetTable['natdexchampions'];
+		if (this.formatType === 'natdexchampionsbrigade') lsetTable = lsetTable['natdexchampionsbrigade'];
 		if (this.formatType?.startsWith('ssdlc1')) lsetTable = lsetTable['gen8dlc1'];
 		if (this.formatType?.startsWith('predlc')) lsetTable = lsetTable['gen9predlc'];
 		if (this.formatType?.startsWith('svdlc1')) lsetTable = lsetTable['gen9dlc1'];
