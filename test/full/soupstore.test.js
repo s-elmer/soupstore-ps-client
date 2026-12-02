@@ -24,9 +24,9 @@ const DexSearch = vm.runInThisContext(`${fs.readFileSync(searchPath, 'utf8')}\nD
 
 const FORMAT = 'gen9soupstoreseason4';
 
-function learnableMoves(species) {
-	const search = new DexSearch('', 'move', FORMAT);
-	search.setType('move', FORMAT, {species, moves: []});
+function learnableMoves(species, format = FORMAT) {
+	const search = new DexSearch('', 'move', format);
+	search.setType('move', format, {species, moves: []});
 	return search.typedSearch.getResults().filter(([type]) => type === 'move').map(([, id]) => id);
 }
 
@@ -75,7 +75,7 @@ describe('Soup Store teambuilder', () => {
 });
 
 describe('B+ Brigade teambuilder', () => {
-	const key = 'bbrigadeseason2';
+	const key = 'championsbbrigadeseason2';
 
 	it('generates the format bans from the server rules', () => {
 		const table = BattleTeambuilderTable.natdexchampions;
@@ -96,14 +96,50 @@ describe('B+ Brigade teambuilder', () => {
 	});
 
 	it('uses Champions Stat Points with editable IVs and Happiness', () => {
-		const format = new BattleFormat('gen9bbrigadeseason2');
+		const format = new BattleFormat('gen9championsbbrigadeseason2');
 		assert.ok(format.isChampions);
 		assert.ok(format.editableIVs);
 		assert.equal(format.defaultLevel, 50);
-		// B+ Brigade's id has no generation prefix
 		assert.equal(format.gen, 9);
-		assert.equal(format.mod, 'champions');
+		assert.equal(format.mod, 'championsbrigade');
+		assert.equal(new BattleFormat('gen9championsvgc2026regmc').mod, 'champions');
 		assert.ok(!new BattleFormat('gen9soupstoreseason4').editableIVs);
 		assert.ok(!new BattleFormat('gen9championsvgc2026regmc').editableIVs);
+	});
+
+	it('uses the B+ Brigade mod data (Pokemon Champions December 2nd update)', () => {
+		const dex = Dex.mod('championsbrigade');
+		assert.equal(dex.moves.get('rockslide').accuracy, 95);
+		assert.equal(dex.moves.get('screech').accuracy, 100);
+		assert.equal(dex.species.get('heatranmega').abilities[0], 'Water Compaction');
+		assert.equal(dex.species.get('tatsugiricurlymega').abilities[0], 'Special Order');
+		const specialOrder = dex.abilities.get('specialorder');
+		assert.ok(specialOrder.exists);
+		assert.equal(dex.text.get(specialOrder).desc, 'When this Pokemon enters a battle, its Sp. Atk stat is boosted by 1 stage.');
+		assert.ok(dex.text.get(dex.moves.get('rockslide')).shortDesc.includes('20%'));
+		// Season 4 and Champions keep the old data
+		for (const mod of ['champions']) {
+			assert.equal(Dex.mod(mod).moves.get('rockslide').accuracy, 90);
+			assert.equal(Dex.mod(mod).species.get('heatranmega').abilities[0], 'Flash Fire');
+		}
+	});
+
+	it('lists the new moves for B+ Brigade only', () => {
+		const brigade = 'gen9championsbbrigadeseason2';
+		// Moves that are new to these Pokemon (others in the update were already in their National Dex learnsets)
+		for (const [species, move] of [['Emboar', 'slackoff'], ['Vaporeon', 'playrough']]) {
+			assert.ok(learnableMoves(species, brigade).includes(move), `${species} ${move}`);
+			assert.ok(!learnableMoves(species).includes(move), `${species} ${move} in Season 4`);
+		}
+	});
+
+	it('treats Mega Heatran and Mega Tatsugiri as legal in B+ Brigade only', () => {
+		const table = BattleTeambuilderTable.natdexchampionsbrigade;
+		const season4 = BattleTeambuilderTable.natdexchampions;
+		for (const id of ['heatranmega', 'tatsugiricurlymega', 'tatsugiridroopymega', 'tatsugiristretchymega']) {
+			assert.ok(table.tiers.includes(id), id);
+			assert.ok(!(id in table.metagameBans.championsbbrigadeseason2), id);
+			assert.ok(!season4.tiers.includes(id), id);
+		}
 	});
 });

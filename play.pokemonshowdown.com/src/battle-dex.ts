@@ -311,10 +311,13 @@ function getTextEntry(effect: TranslatableEffect, modid: string, gen: number, la
 		if (localizedGen && typeof localizedGen === 'object') assignTextFields(entry, localizedGen);
 	}
 	if (!/^gen\d+$/.test(modid)) {
-		const englishMod = english[modid];
-		const localizedMod = localized[modid];
-		if (englishMod && typeof englishMod === 'object') assignTextFields(entry, englishMod);
-		if (localizedMod && typeof localizedMod === 'object') assignTextFields(entry, localizedMod);
+		// B+ Brigade is built on Champions, so it also gets the Champions text
+		for (const textMod of modid === 'championsbrigade' ? ['champions', modid] : [modid]) {
+			const englishMod = english[textMod];
+			const localizedMod = localized[textMod];
+			if (englishMod && typeof englishMod === 'object') assignTextFields(entry, englishMod);
+			if (localizedMod && typeof localizedMod === 'object') assignTextFields(entry, localizedMod);
+		}
 	}
 	if (typeof entry.name !== 'string') entry.name = effect.name;
 	if (typeof entry.desc !== 'string') entry.desc = typeof entry.shortDesc === 'string' ? entry.shortDesc : '';
@@ -1297,8 +1300,10 @@ export class ModdedDex {
 	constructor(modid: ID) {
 		this.modid = modid;
 		let gen = parseInt(modid.charAt(3), 10);
-		if (this.modid === 'champions') gen = 9;
-		if ((modid !== 'champions' && !modid.startsWith('gen')) || !gen) throw new Error("Unsupported modid");
+		if (this.modid === 'champions' || this.modid === 'championsbrigade') gen = 9;
+		if ((modid !== 'champions' && modid !== 'championsbrigade' && !modid.startsWith('gen')) || !gen) {
+			throw new Error("Unsupported modid");
+		}
 		this.gen = gen;
 	}
 	text: ClientDexText = {

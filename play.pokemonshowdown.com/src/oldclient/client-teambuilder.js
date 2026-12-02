@@ -32,7 +32,7 @@
 				}
 				// Soup Store: Champions data, but mainline EVs/IVs/levels (see soupstore/README.md)
 				if (SoupStore.isChampionsFormat(this.curTeam.format) || this.curTeam.format.includes('soupstore')) {
-					this.curTeam.dex = Dex.mod('champions');
+					this.curTeam.dex = Dex.mod(SoupStore.modFor(this.curTeam.format));
 				}
 				Storage.activeSetList = this.curSetList;
 			}
@@ -761,7 +761,7 @@
 			}
 			// Soup Store: Champions data, but mainline EVs/IVs/levels (see soupstore/README.md)
 			if (SoupStore.isChampionsFormat(this.curTeam.format) || this.curTeam.format.includes('soupstore')) {
-				this.curTeam.dex = Dex.mod('champions');
+				this.curTeam.dex = Dex.mod(SoupStore.modFor(this.curTeam.format));
 			}
 			Storage.activeSetList = this.curSetList = Storage.unpackTeam(this.curTeam.team);
 			this.curTeamIndex = i;
@@ -1674,7 +1674,7 @@
 			}
 			// Soup Store: Champions data, but mainline EVs/IVs/levels (see soupstore/README.md)
 			if (SoupStore.isChampionsFormat(this.curTeam.format) || this.curTeam.format.includes('soupstore')) {
-				this.curTeam.dex = Dex.mod('champions');
+				this.curTeam.dex = Dex.mod(SoupStore.modFor(this.curTeam.format));
 			}
 			this.save();
 			if (this.curTeam.gen === 5 && !Dex.loadedSpriteData['bw']) Dex.loadSpriteData('bw');
@@ -3780,7 +3780,6 @@
 		getGen: function (format) {
 			format = '' + format;
 			if (!format) return 7;
-			if (format.includes('bbrigade')) return 9; // B+ Brigade's id has no generation prefix
 			if (format.substr(0, 3) !== 'gen') return 6;
 			return parseInt(format.substr(3, 1), 10) || 6;
 		}

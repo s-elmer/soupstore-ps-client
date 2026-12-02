@@ -272,8 +272,8 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 	const LC = GENS.map(num => num + 0.7);
 	const STADIUM = [2.04, 1.04];
 	const NATDEX = [9.1, 8.1];
-	// 68 = natdex champs
-	const CHAMPIONS = [9.67, 9.68];
+	// 68 = natdex champs, 69 = natdex champs with the B+ Brigade mod (see soupstore/README.md)
+	const CHAMPIONS = [9.67, 9.68, 9.69];
 	const OTHER = [
 		9.9, 9.6, 9.411, 9.41, 9.401, 9.4, 9.33, 9.2, -9.4, -9.401,
 		8.6, 8.4, 8.2, -8.4, -8.6,
@@ -299,7 +299,8 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 		const isGen9BH = genIdent === 9.9;
 		const isSSB = genIdent === 9.6;
 		const isChampions = genIdent === 9.67;
-		const isNDChampions = genIdent === 9.68;
+		const isNDBrigade = genIdent === 9.69;
+		const isNDChampions = genIdent === 9.68 || isNDBrigade;
 		const genNum = Math.floor(isDoubles ? -genIdent : genIdent);
 		const isBW1 = genIdent === 5.1;
 		const isRS = genIdent === 3.1;
@@ -316,7 +317,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			if (isBW1) genStr += 'bw1';
 			if (isRS) genStr += 'rs';
 			if (isFRLG) genStr += 'frlg';
-			if (isChampions || isNDChampions) genStr = 'champions';
+			if (isChampions || isNDChampions) genStr = isNDBrigade ? 'championsbrigade' : 'champions';
 			return genStr;
 		})();
 		// process.stdout.write("" + gen + (isDoubles ? " doubles" : "") + "... ");
@@ -566,13 +567,14 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			BattleTeambuilderTable['champions'].overrideTier = overrideTier;
 			BattleTeambuilderTable['champions'].formatSlices = formatSlices;
 		} else if (isNDChampions) {
-			BattleTeambuilderTable['natdexchampions'] = {};
-			BattleTeambuilderTable['natdexchampions'].learnsets = {};
-			BattleTeambuilderTable['natdexchampions'].tiers = tiers;
-			BattleTeambuilderTable['natdexchampions'].items = items;
-			BattleTeambuilderTable['natdexchampions'].metagameBans = metagameBans;
-			BattleTeambuilderTable['natdexchampions'].overrideTier = overrideTier;
-			BattleTeambuilderTable['natdexchampions'].formatSlices = formatSlices;
+			const tableName = isNDBrigade ? 'natdexchampionsbrigade' : 'natdexchampions';
+			BattleTeambuilderTable[tableName] = {};
+			BattleTeambuilderTable[tableName].learnsets = {};
+			BattleTeambuilderTable[tableName].tiers = tiers;
+			BattleTeambuilderTable[tableName].items = items;
+			BattleTeambuilderTable[tableName].metagameBans = metagameBans;
+			BattleTeambuilderTable[tableName].overrideTier = overrideTier;
+			BattleTeambuilderTable[tableName].formatSlices = formatSlices;
 			// Soup Store: each format's banned moves, keyed like metagameBans. Includes
 			// banlist entries, clause bans (e.g. Evasion Moves Clause), OHKO Clause, and
 			// every Hidden Power type when Hidden Power is banned. See soupstore/README.md.
@@ -593,7 +595,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 				}
 				metagameMoveBans[format.id.replace(/^gen\d+/, '')] = bans;
 			}
-			BattleTeambuilderTable['natdexchampions'].metagameMoveBans = metagameMoveBans;
+			BattleTeambuilderTable[tableName].metagameMoveBans = metagameMoveBans;
 			// Item, ability and combination bans (e.g. "Alakazite + Nasty Plot") for the Soup Store Showdex
 			// extension. Combinations are lists of "kind:id" entries that must all be present on a set; combinations
 			// containing tags, types or natures can't be checked from a set alone, so they're skipped.
@@ -636,9 +638,15 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 				metagameAbilityBans[key] = abilityBans;
 				metagameComplexBans[key] = complexBans;
 			}
-			BattleTeambuilderTable['natdexchampions'].metagameItemBans = metagameItemBans;
-			BattleTeambuilderTable['natdexchampions'].metagameAbilityBans = metagameAbilityBans;
-			BattleTeambuilderTable['natdexchampions'].metagameComplexBans = metagameComplexBans;
+			BattleTeambuilderTable[tableName].metagameItemBans = metagameItemBans;
+			BattleTeambuilderTable[tableName].metagameAbilityBans = metagameAbilityBans;
+			BattleTeambuilderTable[tableName].metagameComplexBans = metagameComplexBans;
+			if (isNDBrigade) {
+				// The B+ Brigade mod's own table (tier overrides for ModdedDex), like 'champions' above
+				BattleTeambuilderTable['championsbrigade'] = {
+					learnsets: {}, tiers, items, metagameBans, overrideTier, formatSlices,
+				};
+			}
 		} else if (isVGC) {
 			BattleTeambuilderTable[gen + 'vgc'] = {};
 			BattleTeambuilderTable[gen + 'vgc'].tiers = tiers;
@@ -1154,6 +1162,24 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			}
 		}
 	}
+	// B+ Brigade: the same, with its mod's Champions learnsets (Pokemon Champions December 2nd update)
+	const BrigadeLearnsets = Dex.mod('championsbrigade').data.Learnsets;
+	const brigadeTable = BattleTeambuilderTable['natdexchampionsbrigade'];
+	for (const id in learnsets) {
+		brigadeTable.learnsets[id] = { ...learnsets[id] };
+		const species = Dex.mod('championsbrigade').species.get(id);
+		if (species.isNonstandard) continue;
+		const learnset = BrigadeLearnsets[id]?.learnset;
+		if (!learnset) continue;
+		for (const moveid in learnset) {
+			if (moveid in brigadeTable.learnsets[id]) {
+				if (brigadeTable.learnsets[id][moveid].includes('9')) continue;
+				brigadeTable.learnsets[id][moveid] += '9a';
+			} else {
+				brigadeTable.learnsets[id][moveid] = '9a';
+			}
+		}
+	}
 	const SSDLC1Learnsets = Dex.mod('gen8dlc1').data.Learnsets;
 	for (const id in SSDLC1Learnsets) {
 		const learnset = SSDLC1Learnsets[id].learnset;
@@ -1512,6 +1538,14 @@ process.stdout.write("Building `data/moves,items,abilities,typechart,learnsets.j
 
 {
 	const Abilities = requireNoCache('../caches/pokemon-showdown/dist/data/abilities.js').Abilities;
+	// Abilities that only exist in a mod we ship (e.g. B+ Brigade's Special Order) need a base entry
+	for (const mod of CLIENT_MODS) {
+		for (const id in Dex.mod(mod).data.Abilities) {
+			if (Abilities[id]) continue;
+			const { name, num, rating, flags } = Dex.mod(mod).data.Abilities[id];
+			Abilities[id] = { name, num, rating, flags };
+		}
+	}
 	const buf = 'exports.BattleAbilities = ' + es3stringify(Abilities) + ';';
 	fs.writeFileSync('play.pokemonshowdown.com/data/abilities.js', buf);
 }

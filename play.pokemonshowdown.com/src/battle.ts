@@ -3547,6 +3547,9 @@ export class Battle {
 			if (this.format.isChampions || this.format.id.includes('soupstore')) {
 				this.dex = Dex.mod('champions' as ID);
 			}
+			if (this.format.id.includes('bbrigade')) {
+				this.dex = Dex.mod('championsbrigade' as ID);
+			}
 			this.log(args);
 			break;
 		}

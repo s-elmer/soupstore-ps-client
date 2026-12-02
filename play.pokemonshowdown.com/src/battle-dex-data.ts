@@ -79,12 +79,11 @@ export class BattleFormat implements FormatData {
 		this.id = toID(name);
 		this.name = name;
 		const id = this.id;
-		this.gen = !id ? Dex.gen : id.startsWith('gen') ? parseInt(id.charAt(3)) || Dex.gen :
-			id.includes('bbrigade') ? 9 : 6; // B+ Brigade's id has no generation prefix
+		this.gen = !id ? Dex.gen : id.startsWith('gen') ? parseInt(id.charAt(3)) || Dex.gen : 6;
 		this.isLetsGo = id.includes('letsgo');
 		this.isNatDex = id.includes('nationaldex') || id.includes('natdex');
 		this.isBDSP = id.includes('bdsp');
-		this.isChampions = id.includes('champions') || id.includes('bbrigade');
+		this.isChampions = id.includes('champions');
 		this.editableIVs = id.includes('bbrigade');
 		this.allowMultipleMegas = id.includes('mega');
 		this.mod = `gen${this.gen}` as ID;
@@ -93,6 +92,8 @@ export class BattleFormat implements FormatData {
 		if (this.gen === 9 && this.isChampions) this.mod = 'champions' as ID;
 		// Soup Store formats use Champions data (see soupstore/README.md)
 		if (this.gen === 9 && id.includes('soupstore')) this.mod = 'champions' as ID;
+		// B+ Brigade has its own mod on top of Champions (see soupstore/README.md)
+		if (this.gen === 9 && id.includes('bbrigade')) this.mod = 'championsbrigade' as ID;
 		if (id.includes('almostanyability') || id.includes('aaa')) this.abilityLegality = 'hackmons';
 		if (id.includes('hackmons') || id.includes('bh')) {
 			this.formeLegality = 'hackmons';
