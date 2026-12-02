@@ -310,9 +310,9 @@ export class PSHeader extends preact.Component {
 					<li>
 						<img
 							class="logo"
-							src={`https://${Config.routes.client}/iconbeta.png`}
-							alt="Pokémon Showdown! (beta)"
-							width="48" height="48"
+							src={Config.headerLogo?.src ?? `https://${Config.routes.client}/iconbeta.png`}
+							alt={Config.title ?? "Pokémon Showdown! (beta)"}
+							width={Config.headerLogo?.width ?? 48} height={Config.headerLogo?.height ?? 48}
 						/>
 					</li>
 					{PSHeader.renderRoomTab(PS.leftRoomList[0])}
