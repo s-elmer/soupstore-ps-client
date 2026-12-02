@@ -497,7 +497,7 @@ export class TeamEditorState extends PSModel {
 	defaultIVs(set: Dex.PokemonSet, noGuess = !!set.ivs): Record<Dex.StatName, number> {
 		const useIVs = this.gen > 2;
 		const defaultIVs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
-		if (this.format.isChampions) return defaultIVs;
+		if (this.format.isChampions && !this.format.editableIVs) return defaultIVs;
 		if (!useIVs) {
 			for (const stat of Dex.statNames) defaultIVs[stat] = 15;
 		}
@@ -648,7 +648,8 @@ export class TeamEditorState extends PSModel {
 		const baseStat = species.baseStats[stat];
 		const iv = ivOverride;
 		let ev = evOverride ?? set.evs?.[stat] ?? (this.gen > 2 ? 0 : 252);
-		if (this.format.isChampions) ev *= 8;
+		// B+ Brigade has real IVs: the first Stat Point is worth 4 EVs and the rest 8 (as on the server)
+		if (this.format.isChampions) ev = this.format.editableIVs ? (ev > 0 ? ev * 8 - 4 : 0) : ev * 8;
 
 		if (stat === 'hp') {
 			if (baseStat === 1) return 1;
@@ -3292,7 +3293,7 @@ class StatForm extends preact.Component<{
 		const hpIVdata = hpType && !editor.canHyperTrain(set) && editor.getHPIVs(hpType) || null;
 		const autoSpread = set.ivs && editor.defaultIVs(set, false);
 		const autoSpreadValue = autoSpread && Object.values(autoSpread).join('/');
-		if (editor.format.isChampions) return null;
+		if (editor.format.isChampions && !editor.format.editableIVs) return null;
 		if (!hpIVdata) {
 			return <select name="ivspread" class="select" onChange={this.changeIVSpread}>
 				<option value="" selected>{TL`IV spreads`}</option>
@@ -3796,7 +3797,7 @@ class StatForm extends preact.Component<{
 						<th class="setstatbar">{/* Stat bar */}</th>
 						<th>{editor.format.isLetsGo ? TL`AVs` : editor.format.isChampions ? TL`Points` : TL`EVs`}</th>
 						<th>{/* EV slider */}</th>
-						{!editor.format.isChampions && <th>{useIVs ? TL`IVs` : TL`DVs`}</th>}
+						{(!editor.format.isChampions || editor.format.editableIVs) && <th>{useIVs ? TL`IVs` : TL`DVs`}</th>}
 						<th>{/* Final stat */}</th>
 					</tr>
 					{stats.map(([statID, statName, stat]) => <tr>
@@ -3814,7 +3815,7 @@ class StatForm extends preact.Component<{
 							onPointerDown={this.startEVSliderDrag}
 							onInput={this.changeEV} onChange={this.changeEV}
 						/></td>
-						{!editor.format.isChampions && <td><input
+						{(!editor.format.isChampions || editor.format.editableIVs) && <td><input
 							name={`iv-${statID}`} min={0} max={useIVs ? 31 : 15} placeholder={`${defaultIVs[statID]}`}
 							style={narrow ? "width:22px" : "width:40px"} type={narrow ? 'text' : 'number'} inputMode="numeric"
 							class="textbox default-placeholder stat-input" onInput={this.changeIV}
@@ -4018,7 +4019,8 @@ class DetailsForm extends preact.Component<{
 							class="textbox inputform numform default-placeholder" style="width: 50px"
 							onInput={this.changeHappiness} onChange={this.changeHappiness}
 						/></label></p>
-					) : (editor.gen < 8 || editor.format.isNatDex || editor.format.id.includes('soupstore')) && (
+					) : (editor.gen < 8 || editor.format.isNatDex || editor.format.id.includes('soupstore') ||
+						editor.format.editableIVs) && (
 						<p><label class="label">{TL.label(TL`Happiness`)}<input
 							name="happiness" value={set.happiness ?? ''} placeholder="255"
 							type="number" inputMode="numeric" min="0" max="255" step="1"

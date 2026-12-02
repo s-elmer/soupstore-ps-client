@@ -9,6 +9,9 @@ process.chdir(__dirname + '/..');
 fs.mkdirSync('play.pokemonshowdown.com/data', { recursive: true });
 
 const noUpdate = process.argv.includes('--no-update');
+
+// Soup Store and B+ Brigade draft league formats (see soupstore/README.md)
+const isLeagueFormat = id => id.includes('soupstore') || id.includes('bbrigade');
 if (!fs.existsSync('caches/pokemon-showdown')) {
 	if (noUpdate) {
 		console.error('Missing caches/pokemon-showdown. Check out the server before using --no-update.');
@@ -492,7 +495,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 				// minus "gen9" (e.g. "soupstoreseason4"). See soupstore/README.md.
 				if (isNDChampions) {
 					for (const format of Dex.formats.all()) {
-						if (!format.id.includes('soupstore') || format.effectType !== 'Format') continue;
+						if (!isLeagueFormat(format.id) || format.effectType !== 'Format') continue;
 						const key = format.id.replace(/^gen\d+/, '');
 						if (!Dex.formats.getRuleTable(format).isBannedSpecies(species)) continue;
 						if (!metagameBans[key]) metagameBans[key] = {};
@@ -575,7 +578,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			// every Hidden Power type when Hidden Power is banned. See soupstore/README.md.
 			const metagameMoveBans = {};
 			for (const format of Dex.formats.all()) {
-				if (!format.id.includes('soupstore') || format.effectType !== 'Format') continue;
+				if (!isLeagueFormat(format.id) || format.effectType !== 'Format') continue;
 				const ruleTable = Dex.formats.getRuleTable(format);
 				const formatDex = Dex.forFormat(format);
 				const bans = {};
@@ -598,7 +601,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			const metagameAbilityBans = {};
 			const metagameComplexBans = {};
 			for (const format of Dex.formats.all()) {
-				if (!format.id.includes('soupstore') || format.effectType !== 'Format') continue;
+				if (!isLeagueFormat(format.id) || format.effectType !== 'Format') continue;
 				const ruleTable = Dex.formats.getRuleTable(format);
 				const formatDex = Dex.forFormat(format);
 				const key = format.id.replace(/^gen\d+/, '');
@@ -618,7 +621,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 					if (formatDex.abilities.get(id).exists && ruleTable.isBanned('ability:' + id)) abilityBans[id] = 1;
 				}
 				const complexBans = [];
-				for (const [, , limit, bans] of ruleTable.complexBans) {
+				for (const [, , limit, bans] of ruleTable.complexBans.values()) {
 					if (limit !== 0 || bans.length < 2) continue;
 					const combo = [];
 					for (const ban of bans) {

@@ -17,8 +17,14 @@
 		/** The format Champions teams are converted to */
 		teamFormat: 'gen9soupstoreseason4',
 
+		/** Champions formats: ids with "champions" in them, and B+ Brigade (whose id has none) */
+		isChampionsFormat: function (formatid) {
+			return !!formatid && (formatid.indexOf('champions') >= 0 || formatid.indexOf('bbrigade') >= 0);
+		},
+
 		isSoupStoreFormat: function (formatid) {
-			return !!formatid && formatid.indexOf('soupstore') >= 0;
+			// Season 4 and the B+ Brigade league formats
+			return !!formatid && (formatid.indexOf('soupstore') >= 0 || formatid.indexOf('bbrigade') >= 0);
 		},
 
 		/**

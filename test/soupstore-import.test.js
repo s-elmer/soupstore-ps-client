@@ -90,6 +90,12 @@ describe('SoupStore format filtering', () => {
 	it('hides other formats unless all formats are shown', () => {
 		assert.equal(load({}, formats).isFormatHidden('gen9ou'), true);
 		assert.equal(load({}, formats).isFormatHidden('gen9soupstoreseason4'), false);
+		// B+ Brigade formats are ours too
+		assert.equal(load({}, formats).isFormatHidden('bbrigadeseason2'), false);
+		assert.equal(load({}, formats).isFormatHidden('gen9championsnatdexdraft'), true);
+		assert.equal(load({}, formats).isChampionsFormat('bbrigadeseason2'), true);
+		assert.equal(load({}, formats).isChampionsFormat('gen9championsvgc2026regmc'), true);
+		assert.equal(load({}, formats).isChampionsFormat('gen9ou'), false);
 		assert.equal(load({allformats: true}, formats).isFormatHidden('gen9ou'), false);
 	});
 
