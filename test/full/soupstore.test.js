@@ -73,3 +73,34 @@ describe('Soup Store teambuilder', () => {
 		assert.match(dex.text.get(dex.moves.get('Rage Fist')).shortDesc, /Resets on switch-out/);
 	});
 });
+
+describe('B+ Brigade teambuilder', () => {
+	const key = 'championsbrigadeseason2';
+
+	it('generates the format bans from the server rules', () => {
+		const table = BattleTeambuilderTable.natdexchampions;
+		for (const id of ['mewtwo', 'rayquaza', 'zeraoramega', 'darkraimega', 'zygarde']) {
+			assert.ok(id in table.metagameBans[key], id);
+		}
+		for (const id of ['dragapult', 'garchomp', 'deoxysdefense', 'zygardecomplete']) {
+			assert.ok(!(id in table.metagameBans[key]), id);
+		}
+		for (const id of ['hiddenpower', 'assist', 'revivalblessing', 'darkvoid']) {
+			assert.ok(id in table.metagameMoveBans[key], id);
+		}
+		// Season 4's extra move bans aren't part of B+ Brigade
+		assert.ok(!('shedtail' in table.metagameMoveBans[key]));
+		assert.ok(!('lastrespects' in table.metagameMoveBans[key]));
+		assert.ok(table.metagameItemBans[key].quickclaw);
+		assert.ok(!table.metagameItemBans[key].leftovers);
+	});
+
+	it('uses Champions Stat Points with editable IVs and Happiness', () => {
+		const format = new BattleFormat('gen9championsbrigadeseason2');
+		assert.ok(format.isChampions);
+		assert.ok(format.editableIVs);
+		assert.equal(format.defaultLevel, 50);
+		assert.ok(!new BattleFormat('gen9soupstoreseason4').editableIVs);
+		assert.ok(!new BattleFormat('gen9championsvgc2026regmc').editableIVs);
+	});
+});

@@ -18,7 +18,8 @@
 		teamFormat: 'gen9soupstoreseason4',
 
 		isSoupStoreFormat: function (formatid) {
-			return !!formatid && formatid.indexOf('soupstore') >= 0;
+			// Season 4 and the B+ Brigade league formats
+			return !!formatid && (formatid.indexOf('soupstore') >= 0 || formatid.indexOf('championsbrigade') >= 0);
 		},
 
 		/**

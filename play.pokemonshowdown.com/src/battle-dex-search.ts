@@ -14,6 +14,11 @@
 import { Dex, type ModdedDex, TL, toID, type ID } from "./battle-dex";
 import type { PSSearchResults } from "./battle-searchresults";
 
+/** Soup Store and B+ Brigade draft league formats (ids without the generation prefix), see soupstore/README.md */
+function isSoupStoreLeagueFormat(format: string) {
+	return format.startsWith('soupstore') || format.startsWith('championsbrigade');
+}
+
 export type SearchType = (
 	'pokemon' | 'type' | 'tier' | 'move' | 'item' | 'ability' | 'egggroup' | 'category' | 'article'
 );
@@ -739,11 +744,14 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			if (!format) format = 'ou' as ID;
 		}
 		// Soup Store: Champions + National Dex data, learnsets and bans (see soupstore/README.md)
-		if (format.startsWith('soupstore')) {
+		const isLeagueFormat = isSoupStoreLeagueFormat(format);
+		if (isLeagueFormat) {
 			this.formatType = 'natdexchampions';
 			this.dex = Dex.mod('champions' as ID);
+			// B+ Brigade is 4v4 doubles
+			if (format.startsWith('championsbrigade')) this.isDoubles = true;
 		}
-		if (format.includes('champions')) {
+		if (format.includes('champions') && !isLeagueFormat) {
 			this.formatType = 'champions';
 			this.dex = Dex.mod('champions' as ID);
 			format = format.slice(9) as ID;
@@ -1289,7 +1297,7 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 			'tiershift', 'linked', '4v4doublesuu', 'pokebilitiesaaa',
 		];
 		if (dex.gen >= 6) {
-			if ((customBanlists.includes(format) || format.startsWith('soupstore')) && table.metagameBans?.[format]) {
+			if ((customBanlists.includes(format) || isSoupStoreLeagueFormat(format)) && table.metagameBans?.[format]) {
 				tierSet = tierSet.filter(([type, id]) => {
 					if (id in table.metagameBans[format]) return false;
 					if (!this.formatType && dex.gen === 9 &&
@@ -2031,7 +2039,7 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 		}
 
 		// Soup Store: banned moves aren't learnable (they show up under "Illegal results")
-		const moveBans = format.startsWith('soupstore') ?
+		const moveBans = isSoupStoreLeagueFormat(format) ?
 			BattleTeambuilderTable['natdexchampions']?.metagameMoveBans?.[format] : null;
 		if (moveBans) {
 			moves = moves.filter(id => !(id in moveBans));

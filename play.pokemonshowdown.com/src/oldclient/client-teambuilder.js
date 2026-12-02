@@ -1299,7 +1299,8 @@
 			var isNatDex = baseFormat.includes('nationaldex') || baseFormat.includes('natdex');
 			// Soup Store formats don't count as National Dex here (that also turns on Hidden Power and Hyper Training),
 			// but have Return and Frustration, so they get the Happiness field too
-			var showHappiness = this.curTeam.gen < 8 || isNatDex || baseFormat.includes('soupstore');
+			var showHappiness = this.curTeam.gen < 8 || isNatDex || baseFormat.includes('soupstore') ||
+				baseFormat.includes('championsbrigade');
 			var isVGC = baseFormat.includes('battlespot') || baseFormat.includes('bss') ||
 				baseFormat.includes('vgc') || baseFormat.includes('battlefestival');
 			var isLC = baseFormat.startsWith('lc') || baseFormat.endsWith('lc');
@@ -2492,14 +2493,16 @@
 			}
 			buf += '</div>';
 
-			if (!usesStatPoints) {
+			// B+ Brigade: Champions Stat Points, but IVs are editable
+			var editableIVs = baseFormat.includes('championsbrigade');
+			if (!usesStatPoints || editableIVs) {
 				if (this.curTeam.gen > 2) {
 					buf += '<div class="col ivcol"><div><strong>IVs</strong></div>';
 					if (!set.ivs) set.ivs = {};
 					for (var i in stats) {
 						if (set.ivs[i] === undefined || isNaN(set.ivs[i])) set.ivs[i] = 31;
 						var val = '' + (set.ivs[i]);
-						buf += '<div><input type="number" name="iv-' + i + '" value="' + BattleLog.escapeHTML(val) + '" class="textbox inputform numform" min="' + (usesStatPoints ? 31 : 0) + '" max="31" step="1"' + (usesStatPoints ? ' disabled' : '') + ' /></div>';
+						buf += '<div><input type="number" name="iv-' + i + '" value="' + BattleLog.escapeHTML(val) + '" class="textbox inputform numform" min="0" max="31" step="1" /></div>';
 					}
 					var hpType = '';
 					if (set.moves) {
@@ -2946,7 +2949,8 @@
 			var isLetsGo = this.curTeam.format.includes('letsgo');
 			var isBDSP = this.curTeam.format.includes('bdsp');
 			var isNatDex = this.curTeam.format.includes('nationaldex') || this.curTeam.format.includes('natdex');
-			var showHappiness = this.curTeam.gen < 8 || isNatDex || this.curTeam.format.includes('soupstore'); // see above
+			var showHappiness = this.curTeam.gen < 8 || isNatDex || this.curTeam.format.includes('soupstore') ||
+				this.curTeam.format.includes('championsbrigade'); // see above
 			var isHackmons = this.curTeam.format.includes('hackmons') || this.curTeam.format.endsWith('bh');
 			var species = this.curTeam.dex.species.get(set.species);
 			if (!set) return;
@@ -3054,7 +3058,8 @@
 			var isLetsGo = this.curTeam.format.includes('letsgo');
 			var isBDSP = this.curTeam.format.includes('bdsp');
 			var isNatDex = this.curTeam.format.includes('nationaldex') || this.curTeam.format.includes('natdex');
-			var showHappiness = this.curTeam.gen < 8 || isNatDex || this.curTeam.format.includes('soupstore'); // see above
+			var showHappiness = this.curTeam.gen < 8 || isNatDex || this.curTeam.format.includes('soupstore') ||
+				this.curTeam.format.includes('championsbrigade'); // see above
 
 			// level
 			var level = parseInt(this.$chart.find('input[name=level]').val(), 10);
@@ -3734,6 +3739,16 @@
 			if (evOverride !== undefined) ev = evOverride;
 			if (ev === undefined) ev = (this.curTeam.gen > 2 ? 0 : 252);
 
+			if (usesStatPoints && this.curTeam.format.includes('championsbrigade')) {
+				// B+ Brigade: Level 50 Stat Points with real IVs (the first point is worth 4 EVs, the rest 8)
+				var spEv = ev > 0 ? ev * 8 - 4 : 0;
+				if (stat === 'hp') return baseStat === 1 ? 1 : Math.floor((2 * baseStat + iv + Math.floor(spEv / 4)) * 50 / 100) + 60;
+				var spVal = Math.floor((2 * baseStat + iv + Math.floor(spEv / 4)) * 50 / 100) + 5;
+				if (natureOverride) spVal *= natureOverride;
+				else if (BattleNatures[set.nature] && BattleNatures[set.nature].plus === stat) spVal *= 1.1;
+				else if (BattleNatures[set.nature] && BattleNatures[set.nature].minus === stat) spVal *= 0.9;
+				return Math.floor(spVal);
+			}
 			if (stat === 'hp') {
 				if (baseStat === 1) return 1;
 				if (usesStatPoints) return baseStat + ev + 75;
