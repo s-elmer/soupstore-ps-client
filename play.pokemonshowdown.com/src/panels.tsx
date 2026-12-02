@@ -17,7 +17,7 @@ import { BattleTooltips } from "./battle-tooltips";
 import { Net } from "./client-connection";
 import type { PSModel, PSStreamModel, PSSubscription } from "./client-core";
 import {
-	NARROW_MODE_HEADER_WIDTH, PS, type PSRoom, type PSRoomFocusOptions, type RoomID, VERTICAL_HEADER_WIDTH,
+	NARROW_MODE_HEADER_WIDTH, PS, Config, type PSRoom, type PSRoomFocusOptions, type RoomID, VERTICAL_HEADER_WIDTH,
 } from "./client-main";
 import type { ChatRoom } from "./panel-chat";
 import { PSHeader, PSMiniHeader } from "./panel-topbar";
@@ -100,7 +100,8 @@ export class PSRouter {
 		const panelState = (PS.leftPanelWidth && PS.baseRoom ?
 			PS.leftPanel.id + '..' + PS.rightPanel!.id :
 			room.id);
-		const newTitle = roomid === '' ? 'Showdown!' : `${room.getTitle()} - Showdown!`;
+		const siteTitle = Config.title || 'Showdown!';
+		const newTitle = roomid === '' ? siteTitle : `${room.getTitle()} - ${siteTitle}`;
 		let changed: boolean | null = (roomid !== this.roomid);
 
 		this.roomid = roomid;

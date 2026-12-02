@@ -367,7 +367,7 @@ export class Pokemon implements PokemonDetails, PokemonHealth {
 			if (ppUsed[1] < 0) ppUsed[1] = 0;
 			const move = this.side.battle.dex.moves.get(entry[0]);
 			let maxpp = (move.pp === 1 || move.noPPBoosts ? move.pp : move.pp * 8 / 5);
-			if (this.side.battle.format.isChampions || this.side.battle.format.id.includes('soupstore')) {
+			if (this.side.battle.format.usesChampionsData) {
 				maxpp = move.pp > 20 ? 20 : move.pp;
 				maxpp = move.pp === 1 || move.noPPBoosts ? move.pp : (move.pp / 5 + 1) * 4;
 			}
@@ -959,7 +959,7 @@ export class Side {
 		}
 		pokemon.statusData.toxicTurns = 0;
 		if (this.battle.gen === 5) pokemon.statusData.sleepTurns = 0;
-		if (this.battle.format.isChampions || this.battle.format.id.includes('soupstore')) {
+		if (this.battle.format.usesChampionsData) {
 			pokemon.timesAttacked = 0;
 		}
 		this.lastPokemon = pokemon;
@@ -3544,7 +3544,7 @@ export class Battle {
 			if (this.tier.includes('Super Staff Bros')) {
 				this.dex = Dex.mod('gen9ssb' as ID);
 			}
-			if (this.format.isChampions || this.format.id.includes('soupstore')) {
+			if (this.format.usesChampionsData) {
 				this.dex = Dex.mod('champions' as ID);
 			}
 			if (this.format.id.includes('bbrigade')) {

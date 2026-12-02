@@ -20,6 +20,7 @@ import { TeamBox, type SelectType } from "./panel-teamdropdown";
 import { Dex, TL, toID, type ID } from "./battle-dex";
 import type { Args } from "./battle-text-parser";
 import { BattleLog } from "./battle-log"; // optional
+import { SoupStore } from "./soupstore";
 
 export type RoomInfo = {
 	title: string, id?: RoomID, desc?: string, userCount?: number, section?: string, privacy?: 'hidden',
@@ -516,7 +517,9 @@ class NewsPanel extends PSRoomPanel {
 	}
 	override componentDidMount() {
 		super.componentDidMount();
-		this.startNewsMinimized();
+		// Soup Store: live news (see soupstore.ts)
+		if (Config.newsURL) void SoupStore.loadLiveNews().then(() => this.startNewsMinimized());
+		else this.startNewsMinimized();
 	}
 	startNewsMinimized() {
 		if (window.innerWidth < 628) {
@@ -934,6 +937,8 @@ export class TeamForm extends preact.Component<{
 	onValidate?: ((e: Event, format: string, team?: Team) => void) | null,
 }> {
 	format = '';
+	/** Soup Store: `format` is only the fallback used before formats loaded (see render) */
+	placeholderFormat = false;
 	teraPreview = false;
 	bestOf = false;
 	bestOfValue = '3';
@@ -945,6 +950,7 @@ export class TeamForm extends preact.Component<{
 	};
 	setFormat(format: string) {
 		const [baseFormat, customRules] = format.split('@@@');
+		this.placeholderFormat = false;
 		this.format = baseFormat;
 		this.loadCustomRules(customRules);
 	};
@@ -1049,7 +1055,17 @@ export class TeamForm extends preact.Component<{
 	render() {
 		if (window.BattleFormats) {
 			this.format ||= this.props.defaultFormat || '';
+			// Soup Store: new searches, challenges and teams start with our format. The formats may
+			// not have loaded on the first render, so replace the placeholder until the player picks one
+			if (!this.format || this.placeholderFormat) {
+				const soupFormat = SoupStore.defaultFormat(this.props.selectType);
+				if (soupFormat) {
+					this.format = soupFormat;
+					this.placeholderFormat = false;
+				}
+			}
 			if (!this.format) {
+				this.placeholderFormat = true;
 				this.format = `gen${Dex.gen}randombattle`;
 
 				const starredPrefs = PS.prefs.starredformats || {};
@@ -1062,6 +1078,7 @@ export class TeamForm extends preact.Component<{
 					if (this.props.selectType === 'search' && format?.searchShow === false) continue;
 					if (this.props.selectType === 'teambuilder' && format?.team) continue;
 					this.format = id;
+					this.placeholderFormat = false;
 					break;
 				}
 			}

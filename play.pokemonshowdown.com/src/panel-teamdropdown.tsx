@@ -10,6 +10,7 @@ import { PSIcon, PSPanelWrapper, PSRoomPanel } from "./panels";
 import { Dex, TL, toID, type ID } from "./battle-dex";
 import { type FormatData } from "./battle-dex-data";
 import { Teams } from "./battle-teams";
+import { SoupStore } from "./soupstore";
 
 export class PSTeambuilder {
 	static exportPackedTeam(team: Team) {
@@ -465,9 +466,10 @@ class FormatDropdownPanel extends PSRoomPanel {
 			if (selectType === 'search' && format.searchShow === false) return false;
 			if (selectType === 'tournament' && format.tournamentShow === false) return false;
 			if (selectType === 'teambuilder' && !format.isTeambuilderFormat) return false;
+			// Soup Store: only our formats unless "Show all formats" is on (see soupstore.ts)
+			if (SoupStore.isFormatHidden(format.id)) return false;
 			return true;
 		});
-
 		type FormatSection = { section: string, formats: { id: ID, name: string, section: string }[] };
 		let curColumnNum = 0;
 		let curColumn: FormatSection[] = [];
@@ -529,6 +531,7 @@ class FormatDropdownPanel extends PSRoomPanel {
 						if (selectType === 'challenge' && format.challengeShow === false) return null;
 						if (selectType === 'search' && format.searchShow === false) return null;
 						if (selectType === 'teambuilder' && !format.isTeambuilderFormat) return null;
+						if (SoupStore.isFormatHidden(format.id)) return null;
 						return <li><button value={format.name} class={`option${curFormat === format.id ? ' cur' : ''}`}>
 							{format.name.startsWith('[Gen 9] National Dex') ? format.name :
 							format.name.replace('[Gen 8 ', '[').replace('[Gen 9] ', '').replace('[Gen 7 ', '[')}

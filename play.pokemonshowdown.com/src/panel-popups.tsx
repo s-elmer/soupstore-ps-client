@@ -705,6 +705,7 @@ class OptionsPanel extends PSRoomPanel {
 		case 'refreshprompt':
 		case 'noanim':
 		case 'nopastgens':
+		case 'allformats':
 		case 'noselfhighlight':
 		case 'leavePopupRoom':
 		case 'inchatpm':
@@ -823,6 +824,11 @@ class OptionsPanel extends PSRoomPanel {
 				<label class="checkbox"><input
 					name="nopastgens" checked={PS.prefs.nopastgens || false} type="checkbox" onChange={this.handleOnChange}
 				/> {TL`Use modern sprites for past generations`}</label>
+			</p>
+			<p>
+				<label class="checkbox"><input
+					name="allformats" checked={PS.prefs.allformats || false} type="checkbox" onChange={this.handleOnChange}
+				/> Show all formats, not just Soup Store's</label>
 			</p>
 			<hr />
 			<h3>{TL`Chat`}</h3>

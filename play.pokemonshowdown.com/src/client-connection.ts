@@ -456,6 +456,14 @@ export const PSLoginServer = new class {
 		// }
 		data.act = act;
 		let url = '/~~' + PS.server.id + '/action.php';
+		if (Config.loginServerHost) {
+			// Soup Store: this client is self-hosted, so login requests go straight to the PS login
+			// server, which allows cross-origin requests. PS's session cookie is third-party here, so
+			// send a placeholder session id, which the login server treats as "no session".
+			url = 'https://' + Config.loginServerHost + url;
+			data.sid = 'a';
+			return Net(url).get({ method: 'POST', body: data }).then(res => res ?? null).catch(() => null);
+		}
 		if (location.pathname.endsWith('.html')) {
 			url = 'https://' + Config.routes.client + url;
 			if (typeof POKEMON_SHOWDOWN_TESTCLIENT_KEY === 'string') {

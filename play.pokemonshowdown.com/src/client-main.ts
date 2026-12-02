@@ -59,6 +59,14 @@ export interface PSConfig {
 	translationCachebuster?: string;
 	whitelist?: string[];
 	testclient?: boolean;
+	/** Soup Store: site name in browser tabs (see soupstore/README.md) */
+	title?: string;
+	/** Soup Store: host of the PS login server that logins go to directly */
+	loginServerHost?: string;
+	/** Soup Store: URL of the live news API */
+	newsURL?: string;
+	/** Soup Store: "Log in with Pokémon Showdown" settings */
+	oauth?: { clientId?: string } | null;
 }
 export declare const Config: PSConfig;
 
@@ -138,6 +146,8 @@ class PSPrefs extends PSStreamModel<string | null> {
 	disallowspectators: boolean | null = null;
 	starredformats: { [formatid: string]: true | undefined } | null = null;
 	openformats: { [section: string]: boolean | undefined } | null = null;
+	/** Soup Store: show formats other than ours in the format lists */
+	allformats: boolean | null = null;
 
 	/* Teambuilder preferences */
 	teameditorspacious: boolean | null = null;
@@ -2144,7 +2154,8 @@ export const PS = new class extends PSModel {
 		});
 		this.rightPanel = this.rooms['rooms']!;
 
-		if (this.newsHTML) {
+		// Soup Store: news comes live from Config.newsURL (see soupstore.ts)
+		if (this.newsHTML || Config.newsURL) {
 			this.addRoom({
 				id: 'news' as RoomID,
 				title: "News",
