@@ -21,6 +21,7 @@ import { Dex, TL, toID, type ID } from "./battle-dex";
 import type { Args } from "./battle-text-parser";
 import { BattleLog } from "./battle-log"; // optional
 import { SoupStore } from "./soupstore";
+import { SoupStoreLogin } from "./soupstore-login";
 
 export type RoomInfo = {
 	title: string, id?: RoomID, desc?: string, userCount?: number, section?: string, privacy?: 'hidden',
@@ -120,7 +121,7 @@ export class MainMenuRoom extends PSRoom {
 		case 'challstr': {
 			const [, challstr] = args;
 			PS.user.challstr = challstr;
-			PSLoginServer.query(
+			const upkeep = () => PSLoginServer.query(
 				'upkeep', { challstr }
 			).then(res => {
 				if (!res?.username) {
@@ -134,6 +135,8 @@ export class MainMenuRoom extends PSRoom {
 				}
 				PS.user.handleAssertion(res.username, res.assertion);
 			});
+			// Soup Store: a saved "Log in with Pokémon Showdown" login takes over (see soupstore-login.ts)
+			if (!SoupStoreLogin.tryRestore(() => void upkeep())) void upkeep();
 			return true;
 		} case 'updateuser': {
 			const [, fullName, namedCode, avatar, settingsJSON] = args;

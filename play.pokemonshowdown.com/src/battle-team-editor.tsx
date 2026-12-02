@@ -17,6 +17,8 @@ import { BattleStatGuesser, BattleStatOptimizer, BattleTooltips } from "./battle
 import { PSModel } from "./client-core";
 import { Net, PSLoginServer } from "./client-connection";
 import { PSIcon, PSView } from "./panels";
+import { SoupStore } from "./soupstore";
+import { SoupStoreMatchups } from "./soupstore-matchups";
 
 type InnerFocusType = 'pokemon' | 'ability' | 'item' | 'move' | 'stats' | 'details' | 'import';
 type TeamEditorMode = 'form' | 'import';
@@ -1128,11 +1130,40 @@ export class TeamEditor extends preact.Component<{
 				<div class="team-resources">
 					<br /><hr /><br />
 					{this.renderDefensiveCoverage()}
+					{renderSoupStoreMatchups(editor, 'summary', () => this.forceUpdate())}
 					{this.props.resources}
 				</div>
 			</div>}
 		</div>;
 	}
+}
+
+/**
+ * Soup Store: type matchups (see soupstore-matchups.ts). `which` is the box:
+ * 'summary' for the whole team or 'cards' for one Pokémon's strip. The markup comes
+ * from that module (escaped there) and its toggle buttons are handled by delegation.
+ */
+function renderSoupStoreMatchups(
+	editor: TeamEditorState, which: 'summary' | 'cards', onToggle: () => void, set?: Dex.PokemonSet
+) {
+	if (!editor.format.isSoupStore || editor.team.isBox || editor.readonly && which === 'cards') return null;
+	if (typeof SoupStoreMatchups === 'undefined') return null;
+	const pref = PS.prefs.soupstorematchups;
+	const open = which === 'summary' ? pref?.summary !== false : !!pref?.cards;
+	const html = which === 'summary' ?
+		SoupStoreMatchups.renderTeamSummary(editor.sets, editor.dex, open) :
+		SoupStoreMatchups.renderCardStrip(set!, editor.dex, open);
+	if (!html) return null;
+	const toggle = (ev: Event) => {
+		const button = (ev.target as HTMLElement).closest<HTMLButtonElement>('button.ss-matchups-toggle');
+		if (!button) return;
+		const current = PS.prefs.soupstorematchups;
+		const next = { cards: !!current?.cards, summary: current?.summary !== false };
+		next[which] = !next[which];
+		PS.prefs.set('soupstorematchups', next);
+		onToggle();
+	};
+	return <div onClick={toggle} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 class TeamTextbox extends preact.Component<{
@@ -1845,6 +1876,24 @@ class TeamTextbox extends preact.Component<{
 			copyButtonUsed: setTimeout(() => this.setState({ copyButtonUsed: undefined }), 3000),
 		});
 	};
+	/**
+	 * Soup Store: converts the team pasted into the textbox from a Champions format (Stat Points,
+	 * Level 50) into a Season 4 team (see soupstore.ts)
+	 */
+	importChampions = () => {
+		const editor = this.props.editor;
+		const result = SoupStore.convertChampionsSets(Teams.import(this.textbox.value));
+		if (!result.sets) {
+			PS.alert(result.error!);
+			return;
+		}
+		editor.sets = result.sets;
+		editor.save();
+		this.textbox.value = editor.export(true);
+		this.updateText();
+		this.props.onChange?.();
+		if (result.warnings?.length) PS.alert(result.warnings.join('\n\n'));
+	};
 	render() {
 		const editor = this.props.editor;
 		const statsDetailsOffset = editor.gen >= 3 ? 18 : -1;
@@ -1860,6 +1909,11 @@ class TeamTextbox extends preact.Component<{
 						<><i class="fa fa-copy" aria-hidden></i> {TL`[Copy]`}</>
 					)}
 				</button>
+				{editor.format.id === SoupStore.teamFormat && !editor.readonly && <>
+					{' '}<button class="button" onClick={this.importChampions}>
+						<i class="fa fa-exchange" aria-hidden></i> Import from Champions
+					</button>
+				</>}
 			</p>
 			<div class="teameditor-text">
 				<textarea
@@ -2291,6 +2345,7 @@ class TeamEditorForm extends preact.Component<{
 			{editor.sets.map((set, i) => [
 				pasteControls(i),
 				this.renderSet(set, i),
+				renderSoupStoreMatchups(editor, 'cards', () => this.forceUpdate(), set),
 			])}
 			{pasteControls(editor.sets.length)}
 			{editor.canAdd() && <p><button
