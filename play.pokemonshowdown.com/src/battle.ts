@@ -3544,11 +3544,9 @@ export class Battle {
 			if (this.tier.includes('Super Staff Bros')) {
 				this.dex = Dex.mod('gen9ssb' as ID);
 			}
+			// Soup Store: `format.mod` is 'champions', or a draft league's own mod
 			if (this.format.usesChampionsData) {
-				this.dex = Dex.mod('champions' as ID);
-			}
-			if (this.format.id.includes('bbattleclassic')) {
-				this.dex = Dex.mod('championsbattleclassic' as ID);
+				this.dex = Dex.mod(this.format.mod);
 			}
 			this.log(args);
 			break;

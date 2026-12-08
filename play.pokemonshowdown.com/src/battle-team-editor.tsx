@@ -499,7 +499,7 @@ export class TeamEditorState extends PSModel {
 	defaultIVs(set: Dex.PokemonSet, noGuess = !!set.ivs): Record<Dex.StatName, number> {
 		const useIVs = this.gen > 2;
 		const defaultIVs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
-		if (this.format.isChampions && !this.format.editableIVs) return defaultIVs;
+		if (this.format.isChampions) return defaultIVs;
 		if (!useIVs) {
 			for (const stat of Dex.statNames) defaultIVs[stat] = 15;
 		}
@@ -650,18 +650,14 @@ export class TeamEditorState extends PSModel {
 		const baseStat = species.baseStats[stat];
 		const iv = ivOverride;
 		const ev = evOverride ?? set.evs?.[stat] ?? (this.gen > 2 ? 0 : 252);
-		// B+ Battle Classic has real IVs: the first Stat Point is worth 4 EVs and the rest 8 (as on the server)
-		const realIVs = this.format.isChampions && this.format.editableIVs;
-		const calcEv = realIVs ? (ev > 0 ? ev * 8 - 4 : 0) : ev;
-
 		if (stat === 'hp') {
 			if (baseStat === 1) return 1;
-			if (this.format.isChampions && !realIVs) return Dex.getChampionsStat(stat, baseStat, ev, level);
+			if (this.format.isChampions) return Dex.getChampionsStat(stat, baseStat, ev, level);
 			if (this.format.isLetsGo) return Math.trunc(Math.trunc(2 * baseStat + iv + 100) * level / 100 + 10) + ev;
-			return Math.trunc(Math.trunc(2 * baseStat + iv + Math.trunc(calcEv / 4) + 100) * level / 100 + 10);
+			return Math.trunc(Math.trunc(2 * baseStat + iv + Math.trunc(ev / 4) + 100) * level / 100 + 10);
 		}
-		let val = Math.trunc(Math.trunc(2 * baseStat + iv + Math.trunc(calcEv / 4)) * level / 100 + 5);
-		if (this.format.isChampions && !realIVs) {
+		let val = Math.trunc(Math.trunc(2 * baseStat + iv + Math.trunc(ev / 4)) * level / 100 + 5);
+		if (this.format.isChampions) {
 			val = Dex.getChampionsStat(stat, baseStat, ev, level);
 		} else if (this.format.isLetsGo) {
 			val = Math.trunc(Math.trunc(2 * baseStat + iv) * level / 100 + 5);
@@ -782,6 +778,11 @@ export class TeamEditorState extends PSModel {
 		return undefined;
 	}
 	save() {
+		// Soup Store: Champions formats require 31 IVs and have no IV inputs, so drop any saved ones
+		// (B+ Battle Classic teams used to be able to set them)
+		if (this.format.isChampions) {
+			for (const set of this.sets) set.ivs = undefined;
+		}
 		this.team.packedTeam = Teams.pack(this.sets);
 		this.lastPackedTeam = this.team.packedTeam;
 		this.team.iconCache = null;
@@ -3352,7 +3353,7 @@ class StatForm extends preact.Component<{
 		const hpIVdata = hpType && !editor.canHyperTrain(set) && editor.getHPIVs(hpType) || null;
 		const autoSpread = set.ivs && editor.defaultIVs(set, false);
 		const autoSpreadValue = autoSpread && Object.values(autoSpread).join('/');
-		if (editor.format.isChampions && !editor.format.editableIVs) return null;
+		if (editor.format.isChampions) return null;
 		if (!hpIVdata) {
 			return <select name="ivspread" class="select" onChange={this.changeIVSpread}>
 				<option value="" selected>{TL`IV spreads`}</option>
@@ -3856,7 +3857,7 @@ class StatForm extends preact.Component<{
 						<th class="setstatbar">{/* Stat bar */}</th>
 						<th>{editor.format.isLetsGo ? TL`AVs` : editor.format.isChampions ? TL`Points` : TL`EVs`}</th>
 						<th>{/* EV slider */}</th>
-						{(!editor.format.isChampions || editor.format.editableIVs) && <th>{useIVs ? TL`IVs` : TL`DVs`}</th>}
+						{!editor.format.isChampions && <th>{useIVs ? TL`IVs` : TL`DVs`}</th>}
 						<th>{/* Final stat */}</th>
 					</tr>
 					{stats.map(([statID, statName, stat]) => <tr>
@@ -3874,7 +3875,7 @@ class StatForm extends preact.Component<{
 							onPointerDown={this.startEVSliderDrag}
 							onInput={this.changeEV} onChange={this.changeEV}
 						/></td>
-						{(!editor.format.isChampions || editor.format.editableIVs) && <td><input
+						{!editor.format.isChampions && <td><input
 							name={`iv-${statID}`} min={0} max={useIVs ? 31 : 15} placeholder={`${defaultIVs[statID]}`}
 							style={narrow ? "width:22px" : "width:40px"} type={narrow ? 'text' : 'number'} inputMode="numeric"
 							class="textbox default-placeholder stat-input" onInput={this.changeIV}
@@ -4079,8 +4080,7 @@ class DetailsForm extends preact.Component<{
 							class="textbox inputform numform default-placeholder" style="width: 50px"
 							onInput={this.changeHappiness} onChange={this.changeHappiness}
 						/></label></p>
-					) : (editor.gen < 8 || editor.format.isNatDex || editor.format.isSoupStore ||
-						editor.format.editableIVs) && (
+					) : (editor.gen < 8 || editor.format.isNatDex || editor.format.isSoupStore) && (
 						<p><label class="label">{TL.label(TL`Happiness`)}<input
 							name="happiness" value={set.happiness ?? ''} placeholder="255"
 							type="number" inputMode="numeric" min="0" max="255" step="1"

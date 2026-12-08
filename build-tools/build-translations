@@ -14,7 +14,7 @@ const OUTPUT_PATH = path.resolve(ROOT_PATH, 'play.pokemonshowdown.com/data/text'
 
 /** Mods the client ships data for (see build-indexes) */
 const CLIENT_MODS = [
-	'gen3rs', 'gen3frlg', 'gen5bw1', 'gen7letsgo', 'gen8bdsp', 'gen9ssb', 'champions', 'championsbattleclassic',
+	'gen3rs', 'gen3frlg', 'gen5bw1', 'gen7letsgo', 'gen8bdsp', 'gen9ssb', 'champions', 'championssoup', 'championsbattleclassic',
 ];
 
 function es3stringify(obj) {

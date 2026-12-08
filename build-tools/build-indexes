@@ -1159,38 +1159,30 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			BattleTeambuilderTable['champions'].learnsets[id][moveid] = '9a';
 		}
 	}
-	for (const id in learnsets) {
-		const species = Dex.mod('champions').species.get(id);
-		// Champions-only Pokemon cannot inherit never-released historical movepools.
-		const championsOnly = !species.isNonstandard && Dex.species.get(id).natDexTier === 'Illegal';
-		BattleTeambuilderTable['natdexchampions'].learnsets[id] = championsOnly ? {} : { ...learnsets[id] };
-		if (species.isNonstandard) continue;
-		const learnset = ChampionsLearnsets[id].learnset;
-		if (!learnset) continue;
-		for (const moveid in learnset) {
-			if (moveid in BattleTeambuilderTable['natdexchampions'].learnsets[id]) {
-				if (BattleTeambuilderTable['natdexchampions'].learnsets[id][moveid].includes('9')) continue;
-				BattleTeambuilderTable['natdexchampions'].learnsets[id][moveid] += '9a';
-			} else {
-				BattleTeambuilderTable['natdexchampions'].learnsets[id][moveid] = '9a';
-			}
-		}
-	}
-	// B+ Battle Classic: the same, with its mod's Champions learnsets (Pokemon Champions December 2nd update)
-	const BattleClassicLearnsets = Dex.mod('championsbattleclassic').data.Learnsets;
-	const battleClassicTable = BattleTeambuilderTable['natdexchampionsbattleclassic'];
-	for (const id in learnsets) {
-		battleClassicTable.learnsets[id] = { ...learnsets[id] };
-		const species = Dex.mod('championsbattleclassic').species.get(id);
-		if (species.isNonstandard) continue;
-		const learnset = BattleClassicLearnsets[id]?.learnset;
-		if (!learnset) continue;
-		for (const moveid in learnset) {
-			if (moveid in battleClassicTable.learnsets[id]) {
-				if (battleClassicTable.learnsets[id][moveid].includes('9')) continue;
-				battleClassicTable.learnsets[id][moveid] += '9a';
-			} else {
-				battleClassicTable.learnsets[id][moveid] = '9a';
+	// National Dex learnsets plus Champions additions: stock Champions, then each draft league's mod.
+	// Season 4 shares stock Champions' species, tiers and items, but has its own learnsets.
+	BattleTeambuilderTable['natdexchampionssoup'] = { ...BattleTeambuilderTable['natdexchampions'], learnsets: {} };
+	for (const mod of ['champions', 'championssoup', 'championsbattleclassic']) {
+		const table = BattleTeambuilderTable[`natdex${mod}`];
+		const modLearnsets = Dex.mod(mod).data.Learnsets;
+		for (const id in learnsets) {
+			const species = Dex.mod(mod).species.get(id);
+			// Champions-only Pokemon cannot inherit never-released historical movepools.
+			const championsOnly = !species.isNonstandard && Dex.species.get(id).natDexTier === 'Illegal';
+			table.learnsets[id] = championsOnly ? {} : { ...learnsets[id] };
+			if (species.isNonstandard) continue;
+			const learnset = modLearnsets[id]?.learnset;
+			if (!learnset) continue;
+			for (const moveid in learnset) {
+				// A league mod's Pokemon without a Champions learnset still has its mainline one,
+				// whose older-gen sources don't make a move learnable now
+				if (!learnset[moveid].some(source => source.startsWith('9'))) continue;
+				if (moveid in table.learnsets[id]) {
+					if (table.learnsets[id][moveid].includes('9')) continue;
+					table.learnsets[id][moveid] += '9a';
+				} else {
+					table.learnsets[id][moveid] = '9a';
+				}
 			}
 		}
 	}
@@ -1429,6 +1421,7 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 	//
 
 	for (const mod of CLIENT_MODS) {
+		if (mod === 'championssoup') continue; // built from stock Champions below
 		const modDex = Dex.mod(mod);
 		const modData = modDex.data;
 		const parentDex = Dex.forGen(modDex.gen);
@@ -1482,6 +1475,31 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 				if (JSON.stringify(modEntry[key]) !== JSON.stringify(parentEntry[key])) {
 					if (!overrideItemData[id]) overrideItemData[id] = {};
 					overrideItemData[id][key] = modEntry[key];
+				}
+			}
+		}
+	}
+
+	// Soup Store Season 4: stock Champions' table, with the data its mod keeps from before the December 2026
+	// update. (Its mod also marks the whole National Dex as legal, which the client doesn't want here.)
+	{
+		const season4 = JSON.parse(JSON.stringify({ ...BattleTeambuilderTable['champions'], learnsets: {} }));
+		BattleTeambuilderTable['championssoup'] = season4;
+		const tables = [
+			['Species', 'overrideSpeciesData', overrideSpeciesKeys],
+			['Moves', 'overrideMoveData', overrideMoveKeys],
+			['Abilities', 'overrideAbilityData', overrideAbilityKeys],
+		];
+		for (const [dataType, overrides, keys] of tables) {
+			const method = dataType.toLowerCase();
+			for (const id in Dex.mod('champions').data[dataType === 'Species' ? 'Pokedex' : dataType]) {
+				const entry = Dex.mod('championssoup')[method].get(id);
+				const championsEntry = Dex.mod('champions')[method].get(id);
+				for (const key of keys) {
+					if (key === 'isNonstandard') continue;
+					if (JSON.stringify(entry[key]) === JSON.stringify(championsEntry[key])) continue;
+					if (!season4[overrides][id]) season4[overrides][id] = {};
+					season4[overrides][id][key] = entry[key];
 				}
 			}
 		}

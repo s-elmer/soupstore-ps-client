@@ -22,8 +22,9 @@
 			return !!formatid && formatid.indexOf('champions') >= 0;
 		},
 
-		/** The Dex mod a Champions-based Soup Store/B+ Battle Classic format uses: B+ Battle Classic has its own */
+		/** The Dex mod a Champions-based format uses: our draft leagues each have their own */
 		modFor: function (formatid) {
+			if (formatid && formatid.indexOf('soupstore') >= 0) return 'championssoup';
 			return formatid && formatid.indexOf('bbattleclassic') >= 0 ? 'championsbattleclassic' : 'champions';
 		},
 
