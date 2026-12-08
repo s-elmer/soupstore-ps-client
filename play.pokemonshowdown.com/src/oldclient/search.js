@@ -45,6 +45,15 @@
 			self.removeFilter(e);
 			if (self.$inputEl) self.$inputEl.focus();
 		});
+		// Soup Store: role filter buttons (see soupstore-roles.ts)
+		this.$el.on('click', '.ss-rolebutton', function (e) {
+			e.preventDefault();
+			e.stopPropagation();
+			self.engine.toggleRole(e.currentTarget.dataset.role);
+			self.filters = self.engine.filters;
+			self.find('');
+			if (self.$inputEl) self.$inputEl.focus();
+		});
 		this.$el.on('click', '.sortcol', function (e) {
 			e.preventDefault();
 			e.stopPropagation();
@@ -70,12 +79,11 @@
 		this.q = this.engine.query;
 		this.resultSet = this.engine.results;
 		if (firstElem) {
-			this.resultSet = [[this.engine.typedSearch.searchType, firstElem]].concat(this.resultSet);
-			if (this.resultSet.length > 1 && ['sortpokemon', 'sortmove'].includes(this.resultSet[1][0])) {
-				var sortRow = this.resultSet[1];
-				this.resultSet[1] = this.resultSet[0];
-				this.resultSet[0] = sortRow;
-			}
+			// the current choice goes under any role buttons and sort headers
+			var start = 0;
+			while (this.resultSet[start] && ['rolebar', 'sortpokemon', 'sortmove'].includes(this.resultSet[start][0])) start++;
+			this.resultSet = this.resultSet.slice();
+			this.resultSet.splice(start, 0, [this.engine.typedSearch.searchType, firstElem]);
 		}
 		if (this.filters) {
 			this.resultSet = [['html', this.getFilterText()]].concat(this.resultSet);
@@ -110,6 +118,7 @@
 			var text = this.filters[i][1];
 			if (this.filters[i][0] === 'move') text = Dex.moves.get(text).name;
 			if (this.filters[i][0] === 'pokemon') text = Dex.species.get(text).name;
+			if (this.filters[i][0] === 'role') text = SoupStoreRoles.get(text).name;
 			buf += '<button class="filter" value="' + BattleLog.escapeHTML(this.filters[i].join(':')) + '">' + text + ' <i class="fa fa-times-circle"></i></button> ';
 		}
 		if (!q) buf += '<small style="color: #888">(backspace = delete filter)</small>';
@@ -201,6 +210,8 @@
 			return '<li class="result">' + id + '</li>';
 		case 'header':
 			return '<li class="result"><h3>' + id + '</h3></li>';
+		case 'rolebar':
+			return '<li class="result">' + this.engine.renderRoleBar() + '</li>';
 		case 'sortpokemon':
 			return this.renderPokemonSortRow();
 		case 'sortmove':
@@ -308,7 +319,8 @@
 		// number
 		var tier = this.engine ? this.engine.getTier(pokemon) : pokemon.num;
 		// buf += '<span class="col numcol">' + (pokemon.num >= 0 ? pokemon.num : 'CAP') + '</span> ';
-		buf += '<span class="col numcol">' + tier + '</span> ';
+		// Soup Store: role icons replace the tier while filtering by role
+		buf += '<span class="col numcol">' + (this.engine && this.engine.roleIcons(id) || tier) + '</span> ';
 
 		// icon
 		buf += '<span class="col iconcol">';

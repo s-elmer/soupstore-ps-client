@@ -13,6 +13,7 @@
 
 import { Dex, type ModdedDex, TL, toID, type ID } from "./battle-dex";
 import type { PSSearchResults } from "./battle-searchresults";
+import { SoupStoreRoles, type FilledRoles } from "./soupstore-roles";
 
 /** Soup Store and B+ Battle Classic draft league formats (ids without the generation prefix), see soupstore/README.md */
 function isSoupStoreLeagueFormat(format: string) {
@@ -24,7 +25,7 @@ export type SearchType = (
 );
 
 export type SearchRow = (
-	[SearchType, ID, number?, number?] | ['sortpokemon' | 'sortmove', ''] | ['header' | 'html', string]
+	[SearchType, ID, number?, number?] | ['sortpokemon' | 'sortmove' | 'rolebar', ''] | ['header' | 'html', string]
 );
 
 type SearchFilter = [string, string];
@@ -93,7 +94,7 @@ export class DexSearch {
 		default: return DexSearch.typeName[type];
 		}
 	}
-	static unselectableResultTypes = ['header', 'html', 'sortpokemon', 'sortmove'];
+	static unselectableResultTypes = ['header', 'html', 'sortpokemon', 'sortmove', 'rolebar'];
 	firstPokemonColumn: 'Tier' | 'Number' = 'Number';
 	numAbilityCols: 0 | 1 | 2 = 0;
 
@@ -139,6 +140,8 @@ export class DexSearch {
 			if (!this.filters && !this.sortCol && this.prependResults) {
 				this.results = [...this.prependResults, ...this.results];
 			}
+			// Soup Store: role filter buttons above the Pokemon results
+			if (this.hasRoles()) this.results = [['rolebar', ''], ...this.results];
 		} else {
 			this.results = this.textSearch(query);
 		}
@@ -227,10 +230,10 @@ export class DexSearch {
 	}
 	addFilter(entry: SearchFilter | SearchRow): boolean {
 		if (!this.typedSearch) return false;
-		let [type] = entry;
+		let [type]: [string, ...unknown[]] = entry;
 		if (this.typedSearch.searchType === 'pokemon') {
 			if (type === this.sortCol) this.sortCol = null;
-			if (!['type', 'move', 'ability', 'egggroup', 'tier'].includes(type)) return false;
+			if (!['type', 'move', 'ability', 'egggroup', 'tier', 'role'].includes(type)) return false;
 			if (type === 'type') entry[1] = this.capitalizeFirst(entry[1]);
 			if (type === 'move') entry[1] = toID(entry[1]);
 			if (type === 'ability') entry[1] = this.dex.abilities.get(entry[1]).name;
@@ -302,6 +305,33 @@ export class DexSearch {
 			this.reverseSort = false;
 		}
 		this.results = null;
+	}
+
+	/** Soup Store: whether this search can filter by role (see soupstore-roles.ts) */
+	hasRoles() {
+		return typeof SoupStoreRoles !== 'undefined' && this.typedSearch?.searchType === 'pokemon' &&
+			SoupStoreRoles.appliesTo(this.typedSearch.format);
+	}
+	activeRoles() {
+		return (this.filters || []).filter(([type]) => type === 'role').map(([, id]) => id);
+	}
+	toggleRole(roleid: string) {
+		if (this.activeRoles().includes(roleid)) {
+			this.removeFilter(['role', roleid]);
+		} else {
+			this.addFilter(['role', roleid]);
+		}
+	}
+	rolesFor(speciesid: ID): FilledRoles {
+		return (this.typedSearch as BattlePokemonSearch).getRoles(speciesid);
+	}
+	/** Role icons shown in place of the tier while filtering by role */
+	roleIcons(speciesid: ID) {
+		if (!this.hasRoles() || !this.activeRoles().length) return '';
+		return SoupStoreRoles.renderIcons(this.rolesFor(speciesid));
+	}
+	renderRoleBar() {
+		return SoupStoreRoles.renderSearchBar(this.activeRoles());
 	}
 
 	filterLabel(filterType: string) {
@@ -985,6 +1015,9 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			results = [...this.baseResults];
 			illegalResults = null;
 		}
+		if (filters && !sortCol && this.rankResults) {
+			results = this.rankResults(results, filters);
+		}
 		if (this.defaultFilter) {
 			results = this.defaultFilter(results);
 		}
@@ -1001,7 +1034,8 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		if (this.sortRow) {
 			results = [this.sortRow, ...results];
 		}
-		if (illegalResults?.length) {
+		// Soup Store: role searches skip these (they're only Gigantamax and cosmetic formes)
+		if (illegalResults?.length && !filters?.some(([type]) => type === 'role')) {
 			results = [...results, ['header', TL`Illegal results`], ...illegalResults];
 		}
 		return results;
@@ -1160,10 +1194,26 @@ abstract class BattleTypedSearch<T extends SearchType> {
 	abstract getBaseResults(): SearchRow[];
 	abstract filter(input: SearchRow, filters: string[][]): boolean;
 	defaultFilter?(input: SearchRow[]): SearchRow[];
+	/** Soup Store: reorders filtered results, when no sort column is chosen */
+	rankResults?(input: SearchRow[], filters: string[][]): SearchRow[];
 	abstract sort(input: SearchRow[], sortCol: string, reverseSort?: boolean): SearchRow[];
 }
 
 class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
+	/** Soup Store: roles each species can fill, worked out as needed */
+	roleCache: { [speciesid: string]: FilledRoles } = {};
+	getRoles(speciesid: ID) {
+		this.roleCache[speciesid] ||= SoupStoreRoles.forSpecies(
+			speciesid, this.dex, moveid => this.canLearn(speciesid, moveid)
+		);
+		return this.roleCache[speciesid];
+	}
+	/** Soup Store: for role compression, Pokemon filling the most roles come first */
+	override rankResults(results: SearchRow[], filters: string[][]) {
+		if (!filters.some(([type, value]) => type === 'role' && value === 'multi')) return results;
+		const count = (row: SearchRow) => Object.keys(this.getRoles(row[1] as ID)).length;
+		return results.filter(row => row[0] === 'pokemon').sort((a, b) => count(b) - count(a));
+	}
 	override sortRow: SearchRow = ['sortpokemon', ''];
 	getTable() {
 		return BattlePokedex;
@@ -1420,6 +1470,12 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 				break;
 			case 'move':
 				if (!this.canLearn(species.id, value as ID)) return false;
+				break;
+			case 'role': {
+				const roles = this.getRoles(species.id);
+				if (value === 'multi' ? Object.keys(roles).length < 2 : !roles[value]) return false;
+				break;
+			}
 			}
 		}
 		return true;

@@ -1237,6 +1237,10 @@
 					var btnClass = 'button' + (!this.curSetList.length || app.isDisconnected ? ' disabled' : '');
 					buf += ' <button name="validate" class="' + btnClass + '"><i class="fa fa-check"></i> Validate</button></li>';
 				}
+				// Soup Store: filled and missing roles (see soupstore-roles.ts)
+				if (SoupStoreRoles.appliesTo(this.curTeam.format)) {
+					buf += '<li>' + SoupStoreRoles.renderTeam(this.curSetList, this.curTeam.dex) + '</li>';
+				}
 				if (!this.curSetList.length) {
 					buf += '<li><em>you have no pokemon lol</em></li>';
 				}
@@ -1436,6 +1440,9 @@
 
 			buf += '</div>';
 			// Soup Store: type matchups under each card in the team view (see soupstore-matchups.ts)
+			if (!this.curSet && SoupStoreRoles.appliesTo(this.curTeam.format)) {
+				buf += SoupStoreRoles.renderCard(set, this.curTeam.dex);
+			}
 			if (!this.curSet) buf += SoupStoreMatchups.renderCardStrip(set, this.curTeam.dex, this.matchupsPref().cards);
 			buf += '</li>';
 			return buf;
