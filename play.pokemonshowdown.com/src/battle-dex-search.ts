@@ -679,7 +679,8 @@ abstract class BattleTypedSearch<T extends SearchType> {
 
 	protected formatType: 'doubles' | 'bdsp' | 'bdspdoubles' | 'rs' | 'frlg' | 'bw1' | 'letsgo' | 'metronome' | 'natdex' |
 		'nfe' | 'ssdlc1' | 'ssdlc1doubles' | 'predlc' | 'predlcdoubles' | 'svdlc1' | 'svdlc1doubles' | 'stadium' | 'lc' |
-		'champions' | 'championsdoubles' | 'natdexchampions' | 'natdexchampionsbattleclassic' | null = null;
+		'champions' | 'championsdoubles' | 'natdexchampions' | 'natdexchampionssoup' |
+		'natdexchampionsbattleclassic' | null = null;
 	isDoubles = false;
 
 	/**
@@ -746,10 +747,11 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		// Soup Store: Champions + National Dex data, learnsets and bans (see soupstore/README.md)
 		const isLeagueFormat = isSoupStoreLeagueFormat(format);
 		if (isLeagueFormat) {
-			this.formatType = 'natdexchampions';
-			this.dex = Dex.mod('champions' as ID);
+			// Season 4 keeps the data from before the December 2026 Champions update
+			this.formatType = 'natdexchampionssoup';
+			this.dex = Dex.mod('championssoup' as ID);
 			if (format.includes('bbattleclassic')) {
-				// B+ Battle Classic has its own data (Pokemon Champions December 2nd update) and is 4v4 doubles
+				// B+ Battle Classic has its own data and is 4v4 doubles
 				this.formatType = 'natdexchampionsbattleclassic';
 				this.dex = Dex.mod('championsbattleclassic' as ID);
 				this.isDoubles = true;
@@ -952,6 +954,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		case 'champions': return 'champions';
 		case 'championsdoubles': return 'championsdoubles';
 		case 'natdexchampions': return 'natdexchampions';
+		case 'natdexchampionssoup': return 'natdexchampionssoup';
 		case 'natdexchampionsbattleclassic': return 'natdexchampionsbattleclassic';
 		default: return `gen${gen}`;
 		}

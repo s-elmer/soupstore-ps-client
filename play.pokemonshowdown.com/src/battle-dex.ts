@@ -311,8 +311,9 @@ function getTextEntry(effect: TranslatableEffect, modid: string, gen: number, la
 		if (localizedGen && typeof localizedGen === 'object') assignTextFields(entry, localizedGen);
 	}
 	if (!/^gen\d+$/.test(modid)) {
-		// B+ Battle Classic is built on Champions, so it also gets the Champions text
-		for (const textMod of modid === 'championsbattleclassic' ? ['champions', modid] : [modid]) {
+		// Soup Store: the draft league mods are built on Champions, so they also get the Champions text
+		const isLeagueMod = modid.startsWith('champions') && modid !== 'champions';
+		for (const textMod of isLeagueMod ? ['champions', modid] : [modid]) {
 			const englishMod = english[textMod];
 			const localizedMod = localized[textMod];
 			if (englishMod && typeof englishMod === 'object') assignTextFields(entry, englishMod);
@@ -1309,8 +1310,8 @@ export class ModdedDex {
 	constructor(modid: ID) {
 		this.modid = modid;
 		let gen = parseInt(modid.charAt(3), 10);
-		if (this.modid === 'champions' || this.modid === 'championsbattleclassic') gen = 9;
-		if ((modid !== 'champions' && modid !== 'championsbattleclassic' && !modid.startsWith('gen')) || !gen) {
+		if (this.modid.startsWith('champions')) gen = 9;
+		if ((!modid.startsWith('champions') && !modid.startsWith('gen')) || !gen) {
 			throw new Error("Unsupported modid");
 		}
 		this.gen = gen;

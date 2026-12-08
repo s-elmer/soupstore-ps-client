@@ -96,7 +96,8 @@ describe('SoupStore format filtering', () => {
 		assert.equal(load({}, formats).isChampionsFormat('gen9championsbbattleclassicseason2'), true);
 		assert.equal(load({}, formats).isChampionsFormat('gen9championsvgc2026regmc'), true);
 		assert.equal(load({}, formats).modFor('gen9championsbbattleclassicseason2'), 'championsbattleclassic');
-		assert.equal(load({}, formats).modFor('gen9soupstoreseason4'), 'champions');
+		assert.equal(load({}, formats).modFor('gen9soupstoreseason4'), 'championssoup');
+		assert.equal(load({}, formats).modFor('gen9championsvgc2026regmc'), 'champions');
 		assert.equal(load({}, formats).isChampionsFormat('gen9ou'), false);
 		assert.equal(load({allformats: true}, formats).isFormatHidden('gen9ou'), false);
 	});

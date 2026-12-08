@@ -69,7 +69,6 @@ export class BattleFormat implements FormatData {
 	isBDSP: boolean;
 	isChampions: boolean;
 	/** B+ Battle Classic: Champions Stat Points, but with editable IVs and Happiness */
-	editableIVs: boolean;
 	/** Soup Store league format (Season 4 or B+ Battle Classic), see soupstore/README.md */
 	isSoupStore: boolean;
 	/** Uses Champions data (moves, PP, mechanics): Champions formats and Soup Store ones */
@@ -90,7 +89,6 @@ export class BattleFormat implements FormatData {
 		this.isNatDex = id.includes('nationaldex') || id.includes('natdex');
 		this.isBDSP = id.includes('bdsp');
 		this.isChampions = id.includes('champions');
-		this.editableIVs = id.includes('bbattleclassic');
 		this.isSoupStore = id.includes('soupstore') || id.includes('bbattleclassic');
 		this.usesChampionsData = this.isChampions || this.isSoupStore;
 		this.noTera = this.isChampions || this.isSoupStore;
@@ -101,7 +99,8 @@ export class BattleFormat implements FormatData {
 		if (this.gen === 9 && this.isChampions) this.mod = 'champions' as ID;
 		// Soup Store formats use Champions data (see soupstore/README.md)
 		if (this.gen === 9 && this.usesChampionsData) this.mod = 'champions' as ID;
-		// B+ Battle Classic has its own mod on top of Champions (see soupstore/README.md)
+		// ...and the draft leagues each have their own mod on top of it (see soupstore/README.md)
+		if (this.gen === 9 && id.includes('soupstore')) this.mod = 'championssoup' as ID;
 		if (this.gen === 9 && id.includes('bbattleclassic')) this.mod = 'championsbattleclassic' as ID;
 		if (id.includes('almostanyability') || id.includes('aaa')) this.abilityLegality = 'hackmons';
 		if (id.includes('hackmons') || id.includes('bh')) {

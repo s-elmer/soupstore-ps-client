@@ -1608,8 +1608,15 @@
 			this.save();
 		},
 		saveFlag: false,
+		// Soup Store: Champions formats require 31 IVs and have no IV inputs, so drop any saved ones
+		// (B+ Battle Classic teams used to be able to set them)
+		clearFixedIVs: function () {
+			if (!this.curTeam || !this.curSetList || !SoupStore.isChampionsFormat(this.curTeam.format)) return;
+			for (var i = 0; i < this.curSetList.length; i++) delete this.curSetList[i].ivs;
+		},
 		save: function () {
 			this.saveFlag = true;
+			this.clearFixedIVs();
 			if (this.curTeam) {
 				Storage.saveTeam(this.curTeam);
 			} else {
@@ -2493,9 +2500,7 @@
 			}
 			buf += '</div>';
 
-			// B+ Battle Classic: Champions Stat Points, but IVs are editable
-			var editableIVs = baseFormat.includes('bbattleclassic');
-			if (!usesStatPoints || editableIVs) {
+			if (!usesStatPoints) {
 				if (this.curTeam.gen > 2) {
 					buf += '<div class="col ivcol"><div><strong>IVs</strong></div>';
 					if (!set.ivs) set.ivs = {};
@@ -3739,16 +3744,6 @@
 			if (evOverride !== undefined) ev = evOverride;
 			if (ev === undefined) ev = (this.curTeam.gen > 2 ? 0 : 252);
 
-			if (usesStatPoints && this.curTeam.format.includes('bbattleclassic')) {
-				// B+ Battle Classic: Level 50 Stat Points with real IVs (the first point is worth 4 EVs, the rest 8)
-				var spEv = ev > 0 ? ev * 8 - 4 : 0;
-				if (stat === 'hp') return baseStat === 1 ? 1 : Math.floor((2 * baseStat + iv + Math.floor(spEv / 4)) * 50 / 100) + 60;
-				var spVal = Math.floor((2 * baseStat + iv + Math.floor(spEv / 4)) * 50 / 100) + 5;
-				if (natureOverride) spVal *= natureOverride;
-				else if (BattleNatures[set.nature] && BattleNatures[set.nature].plus === stat) spVal *= 1.1;
-				else if (BattleNatures[set.nature] && BattleNatures[set.nature].minus === stat) spVal *= 0.9;
-				return Math.floor(spVal);
-			}
 			if (stat === 'hp') {
 				if (baseStat === 1) return 1;
 				if (usesStatPoints) return Dex.getChampionsStat(stat, baseStat, ev, set.level);

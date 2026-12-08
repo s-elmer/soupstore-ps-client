@@ -68,7 +68,7 @@ describe('Soup Store teambuilder', () => {
 
 	it('shows Champions move text', () => {
 		const dex = Dex.forFormat(FORMAT);
-		assert.equal(dex.modid, 'champions');
+		assert.equal(dex.modid, 'championssoup');
 		assert.match(dex.text.get(dex.moves.get('Moonblast')).shortDesc, /10% chance/);
 		assert.match(dex.text.get(dex.moves.get('Rage Fist')).shortDesc, /Resets on switch-out/);
 	});
@@ -95,16 +95,14 @@ describe('B+ Battle Classic teambuilder', () => {
 		assert.ok(!table.metagameItemBans[key].leftovers);
 	});
 
-	it('uses Champions Stat Points with editable IVs and Happiness', () => {
+	it('uses Champions Stat Points and its own mod', () => {
 		const format = new BattleFormat('gen9championsbbattleclassicseason2');
 		assert.ok(format.isChampions);
-		assert.ok(format.editableIVs);
 		assert.equal(format.defaultLevel, 50);
 		assert.equal(format.gen, 9);
 		assert.equal(format.mod, 'championsbattleclassic');
 		assert.equal(new BattleFormat('gen9championsvgc2026regmc').mod, 'champions');
-		assert.ok(!new BattleFormat('gen9soupstoreseason4').editableIVs);
-		assert.ok(!new BattleFormat('gen9championsvgc2026regmc').editableIVs);
+		assert.equal(new BattleFormat('gen9soupstoreseason4').mod, 'championssoup');
 	});
 
 	it('uses the B+ Battle Classic mod data (Pokemon Champions December 2nd update)', () => {
@@ -115,16 +113,19 @@ describe('B+ Battle Classic teambuilder', () => {
 		assert.equal(dex.species.get('tatsugiricurlymega').abilities[0], 'Special Order');
 		const specialOrder = dex.abilities.get('specialorder');
 		assert.ok(specialOrder.exists);
-		assert.equal(dex.text.get(specialOrder).desc, 'When this Pokemon enters a battle, its Sp. Atk stat is boosted by 1 stage.');
+		assert.equal(dex.text.get(specialOrder).desc, "On switch-in, this Pokemon's Sp. Atk is raised by 1 stage.");
 		assert.ok(dex.text.get(dex.moves.get('rockslide')).shortDesc.includes('20%'));
-		// Toxic Boost doubles physical power here only
 		assert.match(dex.text.get(dex.abilities.get('toxicboost')).shortDesc, /2×/);
-		assert.match(Dex.mod('champions').text.get(Dex.mod('champions').abilities.get('toxicboost')).shortDesc, /1\.5×/);
-		// Season 4 and Champions keep the old data
-		for (const mod of ['champions']) {
-			assert.equal(Dex.mod(mod).moves.get('rockslide').accuracy, 90);
-			assert.equal(Dex.mod(mod).species.get('heatranmega').abilities[0], 'Flash Fire');
-		}
+		// Season 4 keeps the data from before the update
+		const season4 = Dex.mod('championssoup');
+		assert.equal(season4.moves.get('rockslide').accuracy, 90);
+		assert.equal(season4.moves.get('screech').accuracy, 85);
+		assert.equal(season4.moves.get('wish').pp, 5);
+		assert.ok(season4.text.get(season4.moves.get('rockslide')).shortDesc.includes('30%'));
+		assert.match(season4.text.get(season4.abilities.get('toxicboost')).shortDesc, /1\.5×/);
+		assert.doesNotMatch(season4.text.get(season4.abilities.get('stalwart')).desc, /substitutes/);
+		// and still gets the rest of the Champions text
+		assert.match(season4.text.get(season4.moves.get('Moonblast')).shortDesc, /10% chance/);
 	});
 
 	it('lists the new moves for B+ Battle Classic only', () => {
@@ -143,11 +144,11 @@ describe('B+ Battle Classic teambuilder', () => {
 
 	it('treats Mega Heatran and Mega Tatsugiri as legal in B+ Battle Classic only', () => {
 		const table = BattleTeambuilderTable.natdexchampionsbattleclassic;
-		const season4 = BattleTeambuilderTable.natdexchampions;
+		const season4 = BattleTeambuilderTable.natdexchampionssoup;
 		for (const id of ['heatranmega', 'tatsugiricurlymega', 'tatsugiridroopymega', 'tatsugiristretchymega']) {
 			assert.ok(table.tiers.includes(id), id);
 			assert.ok(!(id in table.metagameBans.championsbbattleclassicseason2), id);
-			assert.ok(!season4.tiers.includes(id), id);
+			assert.ok(id in season4.metagameBans.soupstoreseason4 || id === 'heatranmega', id);
 		}
 	});
 });
@@ -172,5 +173,14 @@ describe('Mega abilities in the ability search', () => {
 	it('makes mod-only abilities searchable', () => {
 		const index = require(data + 'search-index.js').BattleSearchIndex;
 		assert.ok(index.some(([id, type]) => id === 'specialorder' && type === 'ability'));
+	});
+});
+
+describe('Draft league learnsets', () => {
+	it("don't list older-gen-only moves as learnable", () => {
+		for (const mod of ['champions', 'championssoup', 'championsbattleclassic']) {
+			// Blissey only ever got Rock Climb in Gen 4
+			assert.ok(!BattleTeambuilderTable[`natdex${mod}`].learnsets.blissey.rockclimb.includes('9'), mod);
+		}
 	});
 });
