@@ -59,8 +59,9 @@ function requireNoCache(pathSpec) {
 	let index = [];
 
 	// Abilities that only exist in a mod we ship (e.g. B+ Battle Classic's Special Order) must be searchable too
+	// Soup Store: only the Champions mods; Super Staff Bros abilities aren't real and mustn't be searchable
 	const modOnlyAbilities = {};
-	for (const mod of CLIENT_MODS) {
+	for (const mod of CLIENT_MODS.filter(id => id.startsWith('champions'))) {
 		const modAbilities = Dex.mod(mod).data.Abilities;
 		for (const id in modAbilities) {
 			if (!Dex.data.Abilities[id]) modOnlyAbilities[id] = modAbilities[id].name;
@@ -1571,7 +1572,8 @@ process.stdout.write("Building `data/moves,items,abilities,typechart,learnsets.j
 {
 	const Abilities = requireNoCache('../caches/pokemon-showdown/dist/data/abilities.js').Abilities;
 	// Abilities that only exist in a mod we ship (e.g. B+ Battle Classic's Special Order) need a base entry
-	for (const mod of CLIENT_MODS) {
+	// Soup Store: only the Champions mods, as for the search index
+	for (const mod of CLIENT_MODS.filter(id => id.startsWith('champions'))) {
 		for (const id in Dex.mod(mod).data.Abilities) {
 			if (Abilities[id]) continue;
 			const { name, num, rating, flags } = Dex.mod(mod).data.Abilities[id];

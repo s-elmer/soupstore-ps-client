@@ -16,6 +16,8 @@ global.BattleTypeChart = require(data + 'typechart.js').BattleTypeChart;
 global.BattleLearnsets = require(data + 'learnsets.js').BattleLearnsets;
 global.BattleTeambuilderTable = require(data + 'teambuilder-tables.js').BattleTeambuilderTable;
 global.BattleText = require(data + 'text/en.js').BattleText;
+Object.assign(global, require(data + 'search-index.js'));
+global.BattleAliases = require(data + 'aliases.js').BattleAliases;
 require('../../play.pokemonshowdown.com/js/battle-dex-data.js');
 require('../../play.pokemonshowdown.com/js/battle-dex.js');
 // Its classes are script globals, not exports
@@ -182,5 +184,59 @@ describe('Draft league learnsets', () => {
 			// Blissey only ever got Rock Climb in Gen 4
 			assert.ok(!BattleTeambuilderTable[`natdex${mod}`].learnsets.blissey.rockclimb.includes('9'), mod);
 		}
+	});
+});
+
+describe('Unavailable entries in teambuilder search', () => {
+	const battleClassic = 'gen9championsbbattleclassicseason2';
+	/** Ids of `type` listed for `query` ('' is the default list) */
+	function listed(type, query, format, species = '') {
+		const search = new DexSearch(type, format);
+		search.setType(type, format, species ? {species, moves: []} : '');
+		search.find('');
+		if (query) search.find(query);
+		return search.results.filter(([rowType]) => rowType === type).map(([, id]) => id);
+	}
+
+	it("doesn't list Staff Bros or CAP abilities", () => {
+		for (const format of [battleClassic, FORMAT, 'gen9ou']) {
+			const surge = listed('ability', 'surge', format, 'Pincurchin');
+			assert.ok(surge.includes('electricsurge'), format);
+			assert.ok(!surge.includes('stormsurge'), format);
+			assert.ok(!listed('ability', 'mountaineer', format, 'Pincurchin').includes('mountaineer'), format);
+			// As a filter in the Pokemon search too
+			assert.ok(!listed('ability', 'surge', format).includes('stormsurge'), format);
+		}
+		assert.ok(!('stormsurge' in BattleAbilities));
+	});
+
+	it('keeps real abilities the selected Pokemon cannot have', () => {
+		assert.ok(listed('ability', 'levitate', battleClassic, 'Garchomp').includes('levitate'));
+		assert.ok(listed('ability', 'specialorder', battleClassic, 'Tatsugiri-Curly-Mega').includes('specialorder'));
+		assert.ok(!listed('ability', 'specialorder', 'gen9ou', 'Garchomp').includes('specialorder'));
+	});
+
+	it("doesn't list CAP, Z or Max entries", () => {
+		assert.deepEqual(listed('move', 'paleowave', battleClassic, 'Garchomp'), []);
+		assert.ok(!listed('move', 'max', 'gen9ou', 'Garchomp').includes('maxflare'));
+		assert.ok(!listed('item', 'vilevial', 'gen9ou', 'Garchomp').includes('vilevial'));
+		assert.ok(!listed('pokemon', 'syclant', 'gen9ou').includes('syclant'));
+	});
+
+	it('leaves CAP and Custom Game alone', () => {
+		assert.ok(listed('pokemon', 'syclant', 'gen9cap').includes('syclant'));
+		assert.ok(listed('move', 'paleowave', 'gen9customgame', 'Garchomp').includes('paleowave'));
+	});
+
+	it("doesn't list what our formats ban", () => {
+		for (const format of [battleClassic, FORMAT]) {
+			assert.ok(!listed('item', '', format).includes('brightpowder'), format);
+			assert.ok(!listed('item', 'quickclaw', format, 'Garchomp').includes('quickclaw'), format);
+			assert.ok(!listed('ability', '', format, 'Garchomp').includes('sandveil'), format);
+			assert.ok(!listed('move', 'hiddenpower', format, 'Garchomp').includes('hiddenpower'), format);
+			assert.ok(!listed('pokemon', 'mewtwo', format).includes('mewtwo'), format);
+			assert.ok(listed('item', '', format).includes('leftovers'), format);
+		}
+		assert.ok(listed('item', '', 'gen9nationaldex').includes('brightpowder'));
 	});
 });
