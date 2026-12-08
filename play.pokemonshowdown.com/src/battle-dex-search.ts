@@ -441,6 +441,9 @@ export class DexSearch {
 
 			if (!id) break;
 
+			// Soup Store: don't list things this format doesn't have
+			if (this.typedSearch?.isUnavailable(type, entry.length > 2 ? BattleSearchIndex[entry[2]!][0] : id)) continue;
+
 			if (passType === 'fuzzy') {
 				// fuzzy match pass; stop after 2 results
 				if (count >= 2) {
@@ -572,6 +575,8 @@ export class DexSearch {
 		}
 
 		this.results = Array.prototype.concat.apply(topbuf, bufs);
+		// Soup Store: instafiltered rows weren't checked above
+		if (this.typedSearch) this.results = this.typedSearch.hideUnavailable(this.results);
 		return this.results;
 	}
 	private instafilter(searchType: SearchType | '', fType: SearchType, fId: ID): SearchRow[] {
@@ -697,6 +702,9 @@ abstract class BattleTypedSearch<T extends SearchType> {
 	results: SearchRow[] | null = null;
 
 	protected readonly sortRow: SearchRow | null = null;
+
+	/** Soup Store: abilities that some Pokemon has, per dex */
+	static abilityPools: { [dexid: string]: { [abilityid: string]: true } } = {};
 
 	constructor(searchType: T, format = '' as ID, speciesOrSet: ID | Dex.PokemonSet = '' as ID) {
 		this.searchType = searchType;
@@ -847,7 +855,81 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		}
 		// if (!searchType || !this.set) return;
 	}
+	private getAbilityPool() {
+		const key = `${this.dex.modid}`;
+		let pool = BattleTypedSearch.abilityPools[key];
+		if (pool) return pool;
+		pool = BattleTypedSearch.abilityPools[key] = {};
+		for (const id in BattlePokedex) {
+			const species = this.dex.species.get(id);
+			if (['CAP', 'Custom', 'Future'].includes(species.isNonstandard!)) continue;
+			for (const ability of Object.values(species.abilities)) pool[toID(ability)] = true;
+		}
+		return pool;
+	}
+	/**
+	 * Soup Store: whether a result shouldn't be listed at all, because the format doesn't have it
+	 * (CAP, Z/Max moves, abilities no Pokemon has) or one of our leagues bans it. Things the format
+	 * has but the selected Pokemon can't use are still listed, marked "Illegal".
+	 */
+	isUnavailable(type: string, id: string): boolean {
+		const format: string = this.format;
+		// Anything goes in these
+		if (!format || format.includes('customgame') || format.includes('hackmons') || format.endsWith('bh') ||
+			format.includes('cap')) {
+			return false;
+		}
+		const bans = isSoupStoreLeagueFormat(format) ? BattleTeambuilderTable['natdexchampions'] : null;
+		switch (type) {
+		case 'pokemon': {
+			if (bans?.metagameBans?.[format]?.[id]) return true;
+			const species = this.dex.species.get(id);
+			return species.isNonstandard === 'CAP' || species.isNonstandard === 'Custom';
+		}
+		case 'ability': {
+			if (bans?.metagameAbilityBans?.[format]?.[id]) return true;
+			if (this.getAbilityPool()[id]) return false;
+			return !this.species || !Object.values(this.dex.species.get(this.species).abilities)
+				.some(ability => toID(ability) === id);
+		}
+		case 'move': {
+			if (bans?.metagameMoveBans?.[format]?.[id]) return true;
+			const move = this.dex.moves.get(id);
+			if (move.isNonstandard === 'LGPE') return this.formatType !== 'letsgo';
+			return move.isNonstandard === 'CAP' || !!move.isZ || !!move.isMax;
+		}
+		case 'item':
+			return !!bans?.metagameItemBans?.[format]?.[id] ||
+				window.BattleItems?.[id]?.isNonstandard === 'CAP';
+		}
+		return false;
+	}
+	/** Soup Store: drops unavailable rows, and headers left with nothing under them */
+	hideUnavailable(results: SearchRow[]): SearchRow[] {
+		const shown: SearchRow[] = [];
+		let header = -1;
+		let hid = false;
+		const dropEmptyHeader = () => {
+			if (hid && header >= 0 && header === shown.length - 1) shown.pop();
+		};
+		for (const row of results) {
+			if (row[0] === 'header') {
+				dropEmptyHeader();
+				header = shown.length;
+				hid = false;
+			} else if (this.isUnavailable(row[0], row[1])) {
+				hid = true;
+				continue;
+			}
+			shown.push(row);
+		}
+		dropEmptyHeader();
+		return shown;
+	}
 	getResults(filters?: SearchFilter[] | null, sortCol?: string | null, reverseSort?: boolean): SearchRow[] {
+		return this.hideUnavailable(this.getAllResults(filters, sortCol, reverseSort));
+	}
+	private getAllResults(filters?: SearchFilter[] | null, sortCol?: string | null, reverseSort?: boolean): SearchRow[] {
 		if (sortCol === 'type') {
 			return [this.sortRow!, ...BattleTypeSearch.prototype.getDefaultResults.call(this, reverseSort)];
 		} else if (sortCol === 'category') {
@@ -1982,7 +2064,7 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 			}
 		}
 
-		// Soup Store: banned moves aren't learnable (they show up under "Illegal results")
+		// Soup Store: banned moves aren't learnable
 		const moveBans = isSoupStoreLeagueFormat(format) ?
 			BattleTeambuilderTable['natdexchampions']?.metagameMoveBans?.[format] : null;
 		if (moveBans) {
