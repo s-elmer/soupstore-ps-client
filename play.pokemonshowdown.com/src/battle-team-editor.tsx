@@ -19,6 +19,7 @@ import { Net, PSLoginServer } from "./client-connection";
 import { PSIcon, PSView } from "./panels";
 import { SoupStore } from "./soupstore";
 import { SoupStoreMatchups } from "./soupstore-matchups";
+import { SoupStoreRoles } from "./soupstore-roles";
 
 type InnerFocusType = 'pokemon' | 'ability' | 'item' | 'move' | 'stats' | 'details' | 'import';
 type TeamEditorMode = 'form' | 'import';
@@ -1165,6 +1166,18 @@ function renderSoupStoreMatchups(
 		onToggle();
 	};
 	return <div onClick={toggle} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/**
+ * Soup Store: B+ Battle Classic roles (see soupstore-roles.ts): the team's filled and
+ * missing roles, or one Pokemon's when `set` is given. The module escapes its markup.
+ */
+function renderSoupStoreRoles(editor: TeamEditorState, set?: Dex.PokemonSet) {
+	if (typeof SoupStoreRoles === 'undefined' || editor.team.isBox) return null;
+	if (!SoupStoreRoles.appliesTo(editor.format.id)) return null;
+	const html = set ? SoupStoreRoles.renderCard(set, editor.dex) : SoupStoreRoles.renderTeam(editor.sets, editor.dex);
+	if (!html) return null;
+	return <div dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 class TeamTextbox extends preact.Component<{
@@ -2343,9 +2356,11 @@ class TeamEditorForm extends preact.Component<{
 			</button>
 		</p> : null;
 		return <div class={`set-list team-pad${editor.readonly ? ' readonly' : ''}`}>
+			{renderSoupStoreRoles(editor)}
 			{editor.sets.map((set, i) => [
 				pasteControls(i),
 				this.renderSet(set, i),
+				renderSoupStoreRoles(editor, set),
 				renderSoupStoreMatchups(editor, 'cards', () => this.forceUpdate(), set),
 			])}
 			{pasteControls(editor.sets.length)}

@@ -11,6 +11,7 @@ import preact from "../js/lib/preact";
 import { Dex, TL, toID, type ID } from "./battle-dex";
 import type { DexSearch, SearchRow, SearchType } from "./battle-dex-search";
 import { Config } from "./client-main";
+import { SoupStoreRoles } from "./soupstore-roles";
 
 const RESULT_ROW_HEIGHT = 33;
 const RESULT_OVERSCAN_ROWS = 12;
@@ -35,6 +36,8 @@ function getSearchDisplayName(search: DexSearch, type: string, name: string): st
 	case 'ability': return search.dex.text.get(search.dex.abilities.get(name)).name;
 	case 'type': return TL.type[name] || name;
 	case 'category': return TL.tag[toID(name)] || name;
+	// Soup Store: role filters (see soupstore-roles.ts)
+	case 'role': return SoupStoreRoles.get(name)?.name || name;
 	case 'egggroup': return TL.egggroup[name] || name;
 	default: return name;
 	}
@@ -119,7 +122,8 @@ export class PSSearchResults extends preact.Component<{
 		let buf = `<li class="result" value="${index}"><a href="${this.URL_ROOT}pokemon/${id}" ` +
 			`class="${id === this.speciesId ? 'cur' : ''}" data-target="push" ` +
 			`data-entry="pokemon|${escapeHTML(pokemon.name)}">` +
-			`<span class="col numcol">${escapeHTML(search.getTier(pokemon))}</span>` +
+			// Soup Store: role icons replace the tier while filtering by role
+			`<span class="col numcol">${search.roleIcons?.(pokemon.id) || escapeHTML(search.getTier(pokemon))}</span>` +
 			`<span class="col iconcol"><span class="pixelated" style="${escapeHTML(Dex.getPokemonIcon(pokemon.id))}"></span></span>` +
 			`<span class="col pokemonnamecol">${this.renderNameHTML(
 				displayName, matchStart, matchEnd, baseStart, baseEnd
@@ -387,6 +391,8 @@ export class PSSearchResults extends preact.Component<{
 			return `<li class="result" value="${index}"><p>${sanitizedHTML}</p></li>`;
 		case 'header':
 			return `<li class="result" value="${index}"><h3>${escapeHTML(id)}</h3></li>`;
+		case 'rolebar':
+			return `<li class="result" value="${index}">${search.renderRoleBar()}</li>`;
 		case 'sortpokemon':
 			return this.renderPokemonSortRowHTML(index);
 		case 'sortmove':
@@ -472,6 +478,17 @@ export class PSSearchResults extends preact.Component<{
 					this.pageResults(parseInt(page) as -1 | 1);
 					ev.preventDefault();
 					ev.stopPropagation();
+					break;
+				}
+
+				// Soup Store: role filter buttons
+				const role = target.getAttribute('data-role');
+				if (role) {
+					search.toggleRole(role);
+					search.find('');
+					ev.preventDefault();
+					ev.stopPropagation();
+					this.props.onSelect?.(null, '');
 					break;
 				}
 
