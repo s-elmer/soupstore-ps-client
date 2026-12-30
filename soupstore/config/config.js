@@ -6,12 +6,27 @@ var Config = Config || {};
 
 Config.bannedHosts = [];
 
-// Shown in browser tabs, e.g. "Lobby - Soup Store Showdown"
-Config.title = 'Soup Store Showdown';
-// The new client's header shows this wide logo where upstream has a square icon
-Config.headerLogo = {
-	src: '/pokemonshowdownbeta.png', srcSet: '/pokemonshowdownbeta@2x.png 2x', width: 146, height: 44,
+// The name and logo follow the player's league theme (/brand/theme.js, loaded first).
+// Title: shown in browser tabs, e.g. "Lobby - B+ Battle Classic Showdown"
+// headerLogo: the new client's header shows this wide logo where upstream has a square icon
+// headerIcon: the small icon in the new client's vertical header
+var applyLeagueTheme = function () {
+	var theme = window.LeagueTheme;
+	Config.title = (theme ? theme.name : 'B+ Battle Classic') + ' Showdown';
+	Config.headerLogo = {
+		src: theme ? theme.file('header-logo.png') : '/pokemonshowdownbeta.png',
+		srcSet: (theme ? theme.file('header-logo@2x.png') : '/pokemonshowdownbeta@2x.png') + ' 2x',
+		width: 146, height: 44,
+	};
+	Config.headerIcon = theme ? theme.file('icon-192.png') : '/iconbeta.png';
 };
+applyLeagueTheme();
+if (window.LeagueTheme) {
+	window.LeagueTheme.subscribe(function () {
+		applyLeagueTheme();
+		if (window.PS) window.PS.update();
+	});
+}
 
 // Links to these domains open without a "this link leads outside" warning in chat.
 Config.whitelist = [

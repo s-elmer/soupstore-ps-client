@@ -1,9 +1,28 @@
-/* Soup Store branding for the client. Loaded after the upstream styles (see soupstore/brand.mjs). */
+/* League branding for the client. Loaded after the upstream styles (see soupstore/brand.mjs). */
+/* B+ Battle Classic (the default), then Soup Store (see /brand/theme.js) */
+:root {
+	--league-header-top: #4c8c2e;
+	--league-header-bottom: #3f7a24;
+	--league-header-dark-top: #33591f;
+	--league-header-dark-bottom: #274516;
+	--league-accent: #3f7a24;
+	--league-accent-light: #b8f994;
+	--league-ink: #1e2a14;
+}
+:root[data-league-theme="soupstore"] {
+	--league-header-top: #6a9285;
+	--league-header-bottom: #5c8477;
+	--league-header-dark-top: #3f5f55;
+	--league-header-dark-bottom: #34503f;
+	--league-accent: #5c8477;
+	--league-accent-light: #8eb9a4;
+	--league-ink: #1b2a25;
+}
 .header {
-	background: linear-gradient(180deg, #6a9285 0%, #5c8477 100%);
+	background: linear-gradient(180deg, var(--league-header-top) 0%, var(--league-header-bottom) 100%);
 }
 .dark .header {
-	background: linear-gradient(180deg, #3f5f55 0%, #34503f 100%);
+	background: linear-gradient(180deg, var(--league-header-dark-top) 0%, var(--league-header-dark-bottom) 100%);
 }
 .header .logo {
 	margin: 3px 0 0 6px;
@@ -35,7 +54,7 @@
 }
 /* News */
 .news-embed h3 {
-	background: #5c8477;
+	background: var(--league-accent);
 	color: #fff;
 }
 .news-embed .newsentry.unread h4::after {
@@ -43,8 +62,8 @@
 	margin-left: 6px;
 	padding: 0 5px;
 	border-radius: 4px;
-	background: #8eb9a4;
-	color: #1b2a25;
+	background: var(--league-accent-light);
+	color: var(--league-ink);
 	font-size: 8pt;
 	vertical-align: middle;
 }
@@ -311,4 +330,9 @@
 .dark .ss-rolebutton.ss-on {
 	border-color: #8ab4e8;
 	background: #3a6292;
+}
+
+/* Nicknames can be 25 characters here: wrap ones with no spaces over the health bar */
+.statbar strong {
+	overflow-wrap: anywhere;
 }

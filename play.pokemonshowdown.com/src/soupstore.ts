@@ -21,6 +21,18 @@ const SS_STAT_NAMES: Record<string, string> = { hp: 'HP', atk: 'Atk', def: 'Def'
 const SS_MAX_STAT_POINTS = 32;
 const SS_EV_LIMIT = 510;
 
+declare global {
+	interface Window {
+		/** Set up by the server repo's brand/theme.js; missing on builds without it */
+		LeagueTheme?: {
+			id: string,
+			name: string,
+			themes: Record<string, { name: string }>,
+			set(id: string): void,
+		};
+	}
+}
+
 interface NewsPost {
 	id: number | string;
 	title: string;
@@ -30,6 +42,11 @@ interface NewsPost {
 }
 
 export const SoupStore = {
+	/** The site's name in the player's league theme */
+	siteName() {
+		return window.LeagueTheme?.name ?? 'B+ Battle Classic';
+	},
+
 	/** The format Champions teams are converted to */
 	teamFormat: 'gen9soupstoreseason4',
 
