@@ -53,9 +53,11 @@ Why: the format uses Pokémon Champions mechanics with National Dex Pokémon and
 Soup Store config (`config/`, not tracked upstream) lives in `soupstore/config/` and is copied in by the build.
 
 Branding is applied to the **build output** by `soupstore/brand.mjs`, so upstream files stay untouched:
-- The logo, favicons and manifest are replaced with the files from the server repo's `brand/` folder.
-- The page title, header logo alt text, news placeholder and main-menu footer are rewritten.
-- `soupstore/soupstore.css` (green header, news styling) is added after the upstream styles.
+- The logo, favicons and manifest are replaced with the B+ Battle Classic files from the server repo's `brand/bpbc/` folder. Both themes' images, and the switcher `theme.js`, are also copied to `/brand/`.
+- The page title, header logo alt text, news placeholder and main-menu footer are rewritten, and `theme.js` is loaded in `<head>`.
+- `soupstore/soupstore.css` (green header, news styling, one set of colors per theme) is added after the upstream styles.
+
+**League theme.** Players pick **B+ Battle Classic** (default) or **Soup Store** under **League theme** in Options. The choice is a cookie on the whole domain, so the landing page and replay site follow it. `config/config.js` keeps `Config.title` and the new client's header logo in step, and the old client calls `LeagueTheme.apply()` after it redraws its header.
 
 If upstream changes the markup, `brand.mjs` fails loudly instead of silently skipping a step.
 

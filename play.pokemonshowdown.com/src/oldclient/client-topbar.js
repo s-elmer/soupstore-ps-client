@@ -16,6 +16,8 @@
 			// April Fool's 2016 - Digimon Showdown
 			// this.$el.html('<img class="logo" src="' + Dex.resourcePrefix + 'sprites/afd/digimonshowdown.png" alt="Digimon Showdown! (beta)" width="146" height="44" /><div class="maintabbarbottom"></div><div class="tabbar maintabbar"><div class="inner"></div></div><div class="userbar"></div>');
 			this.$el.html('<img class="logo" src="' + Dex.resourcePrefix + 'pokemonshowdownbeta.png" srcset="' + Dex.resourcePrefix + 'pokemonshowdownbeta@2x.png 2x" alt="Pok&eacute;mon Showdown! (beta)" width="146" height="44" /><div class="maintabbarbottom"></div><div class="tabbar maintabbar"><div class="inner"></div></div><div class="userbar"></div>');
+			// Soup Store: show the logo of the player's league theme
+			if (window.LeagueTheme) window.LeagueTheme.apply();
 			this.$tabbar = this.$('.maintabbar .inner');
 			// this.$sidetabbar = this.$('.sidetabbar');
 			this.$userbar = this.$('.userbar');
@@ -211,6 +213,8 @@
 			buf += '<ul>' + this.renderRoomTab(app.curRoom) + '</ul>';
 
 			this.$tabbar.html(buf);
+			// Soup Store: show the logo of the player's league theme
+			if (window.LeagueTheme) window.LeagueTheme.apply();
 
 			if (app.rooms['']) app.rooms[''].updateRightMenu();
 		},
@@ -479,6 +483,7 @@
 			'change input[name=syncteams]': 'setSyncTeams',
 			'change select[name=onepanel]': 'setOnePanel',
 			'change select[name=theme]': 'setTheme',
+			'change select[name=leaguetheme]': 'setLeagueTheme',
 			'change select[name=defaultclient]': 'setDefaultClient',
 			'change input[name=logchat]': 'setLogChat',
 			'change input[name=selfhighlight]': 'setSelfHighlight',
@@ -530,6 +535,14 @@
 				buf += '<option value="system"' + (theme === 'system' ? ' selected="selected"' : '') + '>Match system theme</option>';
 			}
 			buf += '</select></label></p>';
+			// Soup Store: B+ Battle Classic or Soup Store look
+			if (window.LeagueTheme) {
+				buf += '<p><label class="optlabel">League theme: <select name="leaguetheme" class="button">';
+				for (var leagueid in window.LeagueTheme.themes) {
+					buf += '<option value="' + leagueid + '"' + (window.LeagueTheme.id === leagueid ? ' selected="selected"' : '') + '>' + window.LeagueTheme.themes[leagueid].name + '</option>';
+				}
+				buf += '</select></label></p>';
+			}
 			var onePanel = !!Dex.prefs('onepanel');
 			if ($(window).width() >= 660) {
 				buf += '<p><label class="optlabel">Layout: <select name="onepanel" class="button"><option value=""' + (!onePanel ? ' selected="selected"' : '') + '>&#x25EB; Left and right panels</option><option value="1"' + (onePanel ? ' selected="selected"' : '') + '>&#x25FB; Single panel</option></select></label></p>';
@@ -542,7 +555,7 @@
 			// Soup Store: format lists only show our formats unless this is on
 			buf += '<hr />';
 			buf += '<p><strong>Formats</strong></p>';
-			buf += '<p><label class="checkbox"><input type="checkbox" name="allformats"' + (Dex.prefs('allformats') ? ' checked' : '') + ' /> Show all formats (not just Soup Store)</label></p>';
+			buf += '<p><label class="checkbox"><input type="checkbox" name="allformats"' + (Dex.prefs('allformats') ? ' checked' : '') + ' /> Show all formats (not just ' + (window.LeagueTheme ? window.LeagueTheme.name : 'B+ Battle Classic') + ')</label></p>';
 
 			buf += '<hr />';
 			buf += '<p><strong>Chat</strong></p>';
@@ -620,6 +633,10 @@
 			var noanim = !!e.currentTarget.checked;
 			Storage.prefs('noanim', noanim);
 			Dex.loadSpriteData(noanim || Dex.prefs('bwgfx') ? 'bw' : 'xy');
+		},
+		setLeagueTheme: function (e) {
+			window.LeagueTheme.set(e.currentTarget.value);
+			this.update();
 		},
 		setTheme: function (e) {
 			var theme = e.currentTarget.value;

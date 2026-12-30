@@ -1506,7 +1506,7 @@
 			if (bufs.every(function (buf) { return !buf; })) {
 				html = '<ul class="popupmenu"><em>No formats found</em></ul>';
 				if (!Storage.prefs('allformats')) {
-					html += '<p style="max-width:240px">Only Soup Store formats are shown. To see every Pok&eacute;mon Showdown format, turn on <strong>Show all formats</strong> in Options (the gear icon).</p>';
+					html += '<p style="max-width:240px">Only ' + (window.LeagueTheme ? window.LeagueTheme.name : 'B+ Battle Classic') + ' formats are shown. To see every Pok&eacute;mon Showdown format, turn on <strong>Show all formats</strong> in Options (the gear icon).</p>';
 				}
 			} else {
 				for (var i = 1, l = bufs.length; i < l; i++) {

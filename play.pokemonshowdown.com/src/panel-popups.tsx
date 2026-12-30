@@ -6,6 +6,7 @@ import { PSLoginPopup } from "./login-popup.ts";
 import { PSLoginServer } from "./client-connection.ts";
 import { PSBackground } from "./client-core.ts";
 import { SoupStoreLogin } from "./soupstore-login.ts";
+import { SoupStore } from "./soupstore.ts";
 import {
 	PS, PSRoom, Config, type PSRoomFocusOptions, type RoomOptions, type PSLoginState, type RoomID,
 	type TimestampOptions, type BattleLayoutPreference, VERTICAL_HEADER_WIDTH,
@@ -735,6 +736,11 @@ class OptionsPanel extends PSRoomPanel {
 		super.componentDidUpdate();
 		this.loadAltLanguage();
 	}
+	/** Soup Store: B+ Battle Classic or Soup Store look (see brand/theme.js in the server repo) */
+	setLeagueTheme = (e: Event) => {
+		window.LeagueTheme?.set((e.currentTarget as HTMLSelectElement).value);
+		this.forceUpdate();
+	};
 	setTheme = (e: Event) => {
 		const theme = (e.currentTarget as HTMLSelectElement).value as 'light' | 'dark' | 'system';
 		PS.prefs.set('theme', theme);
@@ -881,6 +887,13 @@ class OptionsPanel extends PSRoomPanel {
 					<option value="system">{TL`Match system theme`}</option>
 				</select></label>
 			</p>
+			{window.LeagueTheme && <p>
+				<label class="optlabel">League theme: <select
+					name="leaguetheme" class="select" onChange={this.setLeagueTheme} value={window.LeagueTheme.id}
+				>
+					{Object.entries(window.LeagueTheme.themes).map(([id, theme]) => <option value={id}>{theme.name}</option>)}
+				</select></label>
+			</p>}
 			<p>
 				<label class="optlabel">{TL.label(TL`Layout`)}<select
 					name="layout" class="select" onChange={this.setLayout}
@@ -909,7 +922,7 @@ class OptionsPanel extends PSRoomPanel {
 			<p>
 				<label class="checkbox"><input
 					name="allformats" checked={PS.prefs.allformats || false} type="checkbox" onChange={this.handleOnChange}
-				/> Show all formats, not just Soup Store's</label>
+				/> Show all formats, not just {SoupStore.siteName()}'s</label>
 			</p>
 			<hr />
 			<h3>{TL`Chat`}</h3>
