@@ -331,3 +331,8 @@
 	border-color: #8ab4e8;
 	background: #3a6292;
 }
+
+/* Nicknames can be 25 characters here: wrap ones with no spaces over the health bar */
+.statbar strong {
+	overflow-wrap: anywhere;
+}
