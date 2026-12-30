@@ -17,9 +17,9 @@
  * Dependencies: battledata, battle-tooltips
  */
 
-import { BattleLog } from "./battle-log";
-import { BattleTooltips } from "./battle-tooltips";
-import { Dex, type ModdedDex, toID } from "./battle-dex";
+import { BattleLog } from "./battle-log.ts";
+import { BattleTooltips } from "./battle-tooltips.ts";
+import { Dex, type ModdedDex, toID } from "./battle-dex.ts";
 
 declare const require: any;
 declare const global: any;

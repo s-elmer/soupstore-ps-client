@@ -18,9 +18,9 @@
  * Dependencies: client-main, client-connection
  */
 
-import { PS, Config } from "./client-main";
-import { Net } from "./client-connection";
-import { toID } from "./battle-dex";
+import { PS, Config } from "./client-main.ts";
+import { Net } from "./client-connection.ts";
+import { toID } from "./battle-dex.ts";
 
 const STORAGE_KEY = 'soupstore_login'; // { token, user, name, issuedAt }
 const PENDING_KEY = 'soupstore_login_pending'; // { n, t, mode }: a login we started

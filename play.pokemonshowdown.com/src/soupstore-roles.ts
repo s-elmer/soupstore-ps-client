@@ -8,8 +8,8 @@
  * Dependencies: battledata, moves
  */
 
-import { type Dex, type ModdedDex, toID, type ID } from "./battle-dex";
-import { BattleLog } from "./battle-log";
+import { type Dex, type ModdedDex, toID, type ID } from "./battle-dex.ts";
+import { BattleLog } from "./battle-log.ts";
 
 declare const require: any;
 declare const global: any;
