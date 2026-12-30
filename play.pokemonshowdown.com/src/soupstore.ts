@@ -10,11 +10,11 @@
  * Dependencies: client-main, battle-log
  */
 
-import { PS, Config } from "./client-main";
-import { Net } from "./client-connection";
-import type { SelectType } from "./panel-teamdropdown";
-import type { Dex } from "./battle-dex";
-import { BattleLog } from "./battle-log";
+import { PS, Config } from "./client-main.ts";
+import { Net } from "./client-connection.ts";
+import type { SelectType } from "./panel-teamdropdown.tsx";
+import type { Dex } from "./battle-dex.ts";
+import { BattleLog } from "./battle-log.ts";
 
 const SS_STATS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const;
 const SS_STAT_NAMES: Record<string, string> = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' };
